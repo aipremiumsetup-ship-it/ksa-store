@@ -687,7 +687,7 @@ views["size-guide"] = () => `<div class="narrow">${crumbs([["#home", "Home"], ["
   <p>Still unsure? Message us on WhatsApp with your foot length and the style, and we'll suggest a size.</p></div></div>`;
 
 views.about = () => `<div>${crumbs([["#home", "Home"], ["", "About"]]).replace('class="crumbs"', 'class="crumbs wrap"')}
-  <section class="split" style="min-height:460px"><div class="media"><img src="img/p/1473-brown-4.webp" alt="" loading="lazy"></div>
+  <section class="split" style="min-height:460px"><div class="media"><img src="img/p/1473-brown-3.webp" alt="" loading="lazy"></div>
   <div class="text"><div class="eyebrow">About us</div><h2>${esc(S.legalName)}</h2>
     <p>Incorporated in February 2025, Kay Ess Ay Enterprises is an MSME-registered trading and distribution company based in New Delhi. We supply footwear, apparel and lifestyle products to institutional buyers, government tenders and a dealer network across India, sourcing directly from partner factories and brands including ${esc(S.partnerBrand)} and Liberty.</p>
     <p>This store is the same genuine stock, sold direct, packed at our fulfilment centre in Pitampura, Delhi, invoiced with GST and backed by a free size exchange.</p></div></section>

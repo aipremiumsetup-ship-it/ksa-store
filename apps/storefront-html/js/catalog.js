@@ -38,12 +38,11 @@ const IMG = (art, col, n) => Array.from({ length: n }, (_, i) => `img/p/${art}-$
 window.PRODUCTS = [
   { id: "1473", title: "Lee Cooper 1473 Lace-up Derby", cat: "lace-ups", gender: "men", mrp: 2999, price: 2999, isNew: true, best: true,
     colours: ["Black", "Tan", "Brown", "Jacobin"],
-    images: { Black: IMG(1473, "Black", 4), Tan: IMG(1473, "Tan", 4), Brown: IMG(1473, "Brown", 4), Jacobin: IMG(1473, "Jacobin", 4) },
+    images: { Black: IMG(1473, "Black", 4), Tan: IMG(1473, "Tan", 4), Brown: IMG(1473, "Brown", 3), Jacobin: IMG(1473, "Jacobin", 4) },
     blurb: "A plain-toe derby with open lacing, a softly rounded toe and a stacked heel. Textured finish on the quarters, cushioned footbed inside. Four colours, from boardroom black to a deep wine Jacobin." },
   { id: "1474", title: "Lee Cooper 1474 Slip-on", cat: "slip-ons", gender: "men", mrp: 2999, price: 2999, isNew: true, best: true,
-    colours: ["Black", "Tan", "Brown"],
-    images: { Black: IMG(1474, "Black", 3), Tan: IMG(1474, "Tan", 3), Brown: IMG(1474, "Brown", 1) },
-    fit: { Brown: "contain" },
+    colours: ["Black", "Tan", "Brown", "Jacobin"],
+    images: { Black: IMG(1474, "Black", 3), Tan: IMG(1474, "Tan", 3), Brown: IMG(1474, "Brown", 3), Jacobin: IMG(1474, "Jacobin", 3) },
     blurb: "A laceless formal shoe with twin elastic gussets, so it slips on in a second and still looks sharp under a suit. Polished finish, almond toe." },
   { id: "9519", title: "Lee Cooper 9519 Lace-up Ankle Boot", cat: "boots", gender: "men", mrp: 3299, price: 3299, best: true,
     colours: ["Black", "Brown"],
@@ -57,7 +56,6 @@ window.PRODUCTS = [
   { id: "3092", title: "Lee Cooper 3092 Driving Loafer", cat: "loafers", gender: "men", mrp: 2999, price: 2999, isNew: true,
     colours: ["Black", "Brown"],
     images: { Black: IMG(3092, "Black", 4), Brown: IMG(3092, "Brown", 4) },
-    fit: { Black: "contain", Brown: "contain" },
     blurb: "A soft moccasin-style driving loafer with a hand-stitched moc toe, leather lining and a grippy rubber driving sole. Made for long drives and easy weekends." }
 ];
 // Specs from the Lee Cooper Institutional Sales Catalogue 2026.

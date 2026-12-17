@@ -12,10 +12,10 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   { id: "1473", title: "Lee Cooper 1473 Lace-up Derby", handle: "lee-cooper-1473-lace-up-derby", category: "lace-ups",
-    mrp: 2999, price: 2999, colours: ["Black", "Tan", "Brown", "Jacobin"], images: { Black: 4, Tan: 4, Brown: 4, Jacobin: 4 },
+    mrp: 2999, price: 2999, colours: ["Black", "Tan", "Brown", "Jacobin"], images: { Black: 4, Tan: 4, Brown: 3, Jacobin: 4 },
     description: "A plain-toe derby with open lacing, a softly rounded toe and a stacked heel. Textured finish on the quarters, cushioned footbed inside." },
   { id: "1474", title: "Lee Cooper 1474 Slip-on", handle: "lee-cooper-1474-slip-on", category: "slip-ons",
-    mrp: 2999, price: 2999, colours: ["Black", "Tan", "Brown"], images: { Black: 3, Tan: 3, Brown: 1 },
+    mrp: 2999, price: 2999, colours: ["Black", "Tan", "Brown"], images: { Black: 3, Tan: 3, Brown: 3 },
     description: "A laceless formal shoe with twin elastic gussets, so it slips on in a second and still looks sharp under a suit." },
   { id: "9519", title: "Lee Cooper 9519 Lace-up Ankle Boot", handle: "lee-cooper-9519-lace-up-ankle-boot", category: "boots",
     mrp: 3299, price: 3299, colours: ["Black", "Brown"], images: { Black: 4, Brown: 4 },
