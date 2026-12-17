@@ -23,9 +23,9 @@ export const ARTICLES: Article[] = [
   { id: "2157", title: "Lee Cooper 2157 Derby", handle: "lee-cooper-2157-derby", category: "lace-ups",
     mrp: 2599, price: 2599, colours: ["Black", "Brown"], images: { Black: 4, Brown: 4 },
     description: "A clean five-eyelet derby with a sleek, slightly elongated toe." },
-  // From the Lee Cooper Institutional Sales Catalogue 2026. MRP TO CONFIRM with AJ (2,999 is a stand-in).
+  // From the Lee Cooper Institutional Sales Catalogue 2026. MRP 2,999 confirmed by AJ.
   { id: "3092", title: "Lee Cooper 3092 Driving Loafer", handle: "lee-cooper-3092-driving-loafer", category: "loafers",
-    mrp: 2999, price: 2999, colours: ["Black", "Brown"], images: { Black: 4, Brown: 4 }, draft: true,
+    mrp: 2999, price: 2999, colours: ["Black", "Brown"], images: { Black: 4, Brown: 4 },
     description: "A soft moccasin-style driving loafer with a hand-stitched moc toe, leather lining and a grippy rubber driving sole." },
 ]
 

@@ -53,7 +53,7 @@ window.PRODUCTS = [
     colours: ["Black", "Brown"],
     images: { Black: IMG(2157, "Black", 4), Brown: IMG(2157, "Brown", 4) },
     blurb: "A clean five-eyelet derby with a sleek, slightly elongated toe. The everyday formal shoe at the friendliest price in the range." },
-  // MRP TO CONFIRM with AJ (not in any file yet); 2,999 is a stand-in.
+  // MRP 2,999 confirmed by AJ (17 Dec 2026).
   { id: "3092", title: "Lee Cooper 3092 Driving Loafer", cat: "loafers", gender: "men", mrp: 2999, price: 2999, isNew: true,
     colours: ["Black", "Brown"],
     images: { Black: IMG(3092, "Black", 4), Brown: IMG(3092, "Brown", 4) },
