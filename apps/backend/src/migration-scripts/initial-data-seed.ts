@@ -93,13 +93,13 @@ export default async function initial_data_seed({ container }: { container: Medu
 
   await createProductsWorkflow(container).run({
     input: { products: ARTICLES.map((a) => ({
-      title: a.title, handle: a.handle, description: a.description, status: ProductStatus.PUBLISHED,
+      title: a.title, handle: a.handle, description: a.description, status: a.draft ? ProductStatus.DRAFT : ProductStatus.PUBLISHED,
       category_ids: [cats.find((c) => c.handle === a.category)!.id],
       shipping_profile_id: profile.id, weight: 1000,
       origin_country: "in", hs_code: "6403", material: undefined,
       metadata: { article: a.id, brand: "Lee Cooper", mrp: a.mrp },
       images: a.colours.flatMap((c) => Array.from({ length: a.images[c] }, (_, i) => ({ url: `${imgBase}/${a.id}-${c.toLowerCase()}-${i + 1}.webp` }))),
-      thumbnail: `${imgBase}/${a.id}-${a.colours[0].toLowerCase()}-1.webp`,
+      thumbnail: a.images[a.colours[0]] ? `${imgBase}/${a.id}-${a.colours[0].toLowerCase()}-1.webp` : undefined,
       options: [{ id: colourOpt.id }, { id: sizeOpt.id }],
       sales_channels: [{ id: channel.id }],
       variants: a.colours.flatMap((c) => SIZES.map((eu) => ({

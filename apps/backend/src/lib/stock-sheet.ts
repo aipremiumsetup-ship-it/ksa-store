@@ -19,9 +19,17 @@ const cellText = (v: any): string => {
 }
 const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
 
+/**
+ * Text codes in "Use Date" that still mean the pair is in the warehouse (e.g. a shelf or
+ * person code). Set STOCK_IN_HAND_CODES=AK,Spx once confirmed. Dates always mean gone.
+ */
+const inHandCodes = () =>
+  new Set((process.env.STOCK_IN_HAND_CODES ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean))
+
 function addRow(counts: SheetCounts, unknown: Set<string>, row: string[]) {
   const [article, colour, size, , , used] = row
-  if (!article || used) return
+  if (!article) return
+  if (used && !inHandCodes().has(used.toLowerCase())) return
   const c = titleCase(colour)
   if (!COLOUR_CODE[c]) { unknown.add(`${article} ${colour} ${size}`); return }
   const sku = skuOf(article, c, String(Number(size) || size))

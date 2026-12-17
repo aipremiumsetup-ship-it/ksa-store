@@ -27,10 +27,15 @@ With no Razorpay, Shiprocket or WhatsApp keys the backend runs in test mode: Shi
 - **WhatsApp**: Cloud API provider (`src/modules/whatsapp`), templates in `src/lib/whatsapp-templates.ts`. COD orders get a Confirm/Cancel message; unconfirmed COD orders auto-cancel after 24 hours. Webhook `/hooks/whatsapp`.
 - **GST invoices**: `src/modules/gst-invoice`. 5% up to ₹2,500 a pair, 18% above; CGST+SGST inside Delhi, IGST outside; shipping taxed at the shoes' rate. Numbered `KSA/2026-27/000001`. PDF at `GET /store/orders/:id/invoice`.
 - **Stock from the stock sheet**: website stock follows `Stock_Sheet.xlsm` (a pair counts while its Use Date is blank).
-  - Automatic: set `STOCK_SHEET_URL` to a direct download link of the sheet; it syncs every 10 minutes.
+  - Automatic: put the sheet in Google Drive (shared as "Anyone with the link: Viewer") and set `STOCK_SHEET_URL` to its share link; it syncs every 10 minutes. Google Sheets links work too.
+  - Text codes in Use Date (e.g. `AK`, `Spx`) count as sold unless listed in `STOCK_IN_HAND_CODES`.
   - By hand: `npx medusa exec ./src/scripts/sync-stock.ts path/to/Stock_Sheet.xlsm dry` (drop `dry` to apply), or `POST /admin/stock-sync`.
   - Fill Use Date when a pair is **dispatched**, not when it's ordered. Website orders are held back automatically until dispatch.
   - A sync that would cut stock by more than half is refused unless forced.
+
+## Catalog notes
+
+Article 3092 is in the stock sheet but not the catalog PDF. It's in the backend as a **draft** (not on sale) until its price, style name and photos are confirmed; publish it from the Medusa admin.
 
 ## Still to confirm before launch
 

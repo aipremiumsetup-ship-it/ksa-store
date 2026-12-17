@@ -6,6 +6,8 @@ export const COLOUR_CODE: Record<string, string> = { Black: "BLK", Tan: "TAN", B
 export type Article = {
   id: string; title: string; handle: string; category: "lace-ups" | "slip-ons" | "boots"
   mrp: number; price: number; colours: string[]; images: Record<string, number>; description: string
+  /** Kept as a draft (not on sale) until its price and photos are confirmed. */
+  draft?: boolean
 }
 
 export const ARTICLES: Article[] = [
@@ -21,6 +23,11 @@ export const ARTICLES: Article[] = [
   { id: "2157", title: "Lee Cooper 2157 Derby", handle: "lee-cooper-2157-derby", category: "lace-ups",
     mrp: 2599, price: 2599, colours: ["Black", "Brown"], images: { Black: 4, Brown: 4 },
     description: "A clean five-eyelet derby with a sleek, slightly elongated toe." },
+  // In the stock sheet and on Amazon, not in the catalog PDF. TO CONFIRM with AJ: style name,
+  // category, MRP and photos. Stays a draft until then.
+  { id: "3092", title: "Lee Cooper 3092 Formal Shoe", handle: "lee-cooper-3092-formal-shoe", category: "lace-ups",
+    mrp: 2999, price: 2999, colours: ["Black", "Brown"], images: { Black: 0, Brown: 0 }, draft: true,
+    description: "A Lee Cooper formal shoe in black and brown. Full description to follow." },
 ]
 
 export const skuOf = (articleId: string, colour: string, eu: string) => `LC-${articleId}-${COLOUR_CODE[colour]}-${eu}`
