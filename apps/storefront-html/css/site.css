@@ -468,7 +468,6 @@ body { background: var(--paper); }
 .stars .off { color: var(--line); }
 .stars.big { font-size: 22px; }
 .reviews-home { max-width: 860px; margin: 0 auto; display: grid; gap: 1.5rem; }
-.amazon-rating { display: flex; gap: 1rem; align-items: center; justify-content: center; text-align: left; border: 1px solid var(--line); padding: 1.25rem 1.5rem; }
 .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
 .review { border: 1px solid var(--line); padding: 1.25rem; background: #fff; }
 .review p { margin: .6rem 0; }

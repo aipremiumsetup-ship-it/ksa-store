@@ -22,9 +22,6 @@ window.STORE = {
   codFee: 49,
   codMaxOrder: 5000,
   originPinPrefix: "11",                             // Delhi fulfilment centre
-  // Real Amazon rating for these articles, copied from your Amazon listing (never estimated).
-  // Leave rating null to hide the Amazon line on the live site.
-  amazon: { rating: null, count: null, url: "" }      // PLACEHOLDER: AJ to fill from the Amazon listing
 };
 
 window.COLOURS = { Black: "#1c1c1c", Tan: "#a5652f", Brown: "#4a3328", Jacobin: "#5a2a33" };

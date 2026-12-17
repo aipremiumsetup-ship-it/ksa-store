@@ -291,9 +291,6 @@ const trustStrip = () => `<div class="trust">
 const starRow = (n, size = "") => `<span class="stars ${size}" aria-label="${n} out of 5">${"★".repeat(Math.round(n))}<span class="off">${"★".repeat(5 - Math.round(n))}</span></span>`;
 const reviewCard = r => `<article class="review"><div>${starRow(r.rating)}</div>${r.body ? `<p>${esc(r.body)}</p>` : ""}
   <div class="small muted">${esc(r.name)}${r.city ? `, ${esc(r.city)}` : ""} · <span class="ok">Verified buyer</span>${r.variant ? ` · ${esc(r.variant)}` : ""}${r.product ? ` · ${esc(r.product)}` : ""}</div></article>`;
-const amazonLine = () => S.amazon && S.amazon.rating
-  ? `<div class="amazon-rating">${starRow(S.amazon.rating, "big")}<div><strong>${esc(String(S.amazon.rating))} out of 5 on Amazon</strong><div class="small muted">${esc(String(S.amazon.count))} ratings for these Lee Cooper articles, sold by us on Amazon${S.amazon.url ? ` · <a class="link" href="${esc(S.amazon.url)}" target="_blank" rel="noopener">See them on Amazon</a>` : ""}</div></div></div>`
-  : (LIVE ? "" : `<p class="ph-note">Your real Amazon rating and review count go here, with a link to the listing. Send them over and they'll show; nothing is estimated.</p>`);
 const SIZE_ROWS = [["39", "5", "6", "23.7"], ["40", "6", "7", "24.5"], ["41", "7", "8", "25.4"], ["42", "8", "9", "26.2"], ["43", "9", "10", "27.1"], ["44", "10", "11", "27.9"], ["45", "11", "12", "28.8"]];
 const W_ROWS = [["3", "36", "5", "22.5"], ["4", "37", "6", "23.3"], ["5", "38", "7", "24.1"], ["6", "39", "8", "25.0"], ["7", "40", "9", "25.8"], ["8", "41", "10", "26.6"]];
 const sizeTable = (rows, title) => `<h3 class="label" style="margin:1.5rem 0 .75rem">${title}</h3><div class="scroll"><table><thead><tr><th>EU</th><th>UK / India</th><th>US</th><th>Foot length (cm)</th></tr></thead>
@@ -355,7 +352,7 @@ views.home = () => {
   <section class="wrap">${trustStrip()}</section>
 
   <section class="section"><div class="wrap">${secHead("Reviews", "From real buyers")}
-    <div class="reviews-home">${amazonLine()}<div id="home-reviews"><div class="reviews-empty"><p>Reviews from verified buyers on this site will appear here. Every buyer gets a WhatsApp link to rate their pair a few days after delivery.</p></div></div></div></div></section>`;
+    <div class="reviews-home"><div id="home-reviews"><div class="reviews-empty"><p>Reviews from verified buyers on this site will appear here. Every buyer gets a WhatsApp link to rate their pair a few days after delivery.</p></div></div></div></div></section>`;
 };
 views.home.after = () => {
   if (LIVE) LIVE.reviews().then(r => { if (r.count && $("#home-reviews")) $("#home-reviews").innerHTML = `<div class="reviews">${r.reviews.map(reviewCard).join("")}</div>`; }).catch(() => {});
