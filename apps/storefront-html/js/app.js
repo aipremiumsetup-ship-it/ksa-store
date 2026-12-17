@@ -53,10 +53,12 @@ const STATE_BY_PIN = [[11, 11, "Delhi"], [12, 13, "Haryana"], [14, 16, "Punjab"]
   [20, 28, "Uttar Pradesh"], [30, 34, "Rajasthan"], [36, 39, "Gujarat"], [40, 44, "Maharashtra"], [45, 48, "Madhya Pradesh"], [49, 49, "Chhattisgarh"],
   [50, 50, "Telangana"], [51, 53, "Andhra Pradesh"], [56, 59, "Karnataka"], [60, 64, "Tamil Nadu"], [67, 69, "Kerala"], [70, 74, "West Bengal"],
   [75, 77, "Odisha"], [78, 78, "Assam"], [79, 79, "North East"], [80, 81, "Bihar"], [82, 83, "Jharkhand"], [84, 85, "Bihar"]];
+const LIVE = window.KSA_LIVE;
 const api = {
   /* INTEGRATION: Shiprocket courier serviceability API (pickup pin -> delivery pin, cod flag, etd),
      proxied through our Medusa backend so the Shiprocket token never reaches the browser. */
   async checkPincode(pin) {
+    if (LIVE) return LIVE.checkPincode(pin);
     if (!/^[1-8]\d{5}$/.test(pin)) return { ok: false, msg: "Enter a valid 6-digit pincode." };
     const two = +pin.slice(0, 2);
     const st = STATE_BY_PIN.find(([a, b]) => two >= a && two <= b);
@@ -69,6 +71,7 @@ const api = {
   },
   /* INTEGRATION: Medusa promotions (POST /store/carts/:id/promotions). */
   async applyCoupon(code, subtotal) {
+    if (LIVE) return LIVE.applyCoupon(code, subtotal, cart.items);
     const c = code.trim().toUpperCase();
     if (c === "WELCOME10") return { ok: true, code: c, amount: Math.min(500, Math.round(subtotal * .1)), label: "10% off, up to ₹500" };
     return { ok: false, msg: "This code isn't valid." };
@@ -77,6 +80,7 @@ const api = {
      then Razorpay Checkout.js; order is marked PAID only by the signed Razorpay webhook.
      COD: order created as pending; WhatsApp "Confirm order" utility template sent; auto-cancel at 24 h. */
   async placeOrder(payload) {
+    if (LIVE) { const o = await LIVE.placeOrder(payload); const all = store.get("ksa_orders_v1", []); all.unshift(o); store.set("ksa_orders_v1", all); return o; }
     const n = store.get("ksa_order_seq", 10000) + 1; store.set("ksa_order_seq", n);
     const order = { ...payload, no: "KSA" + n, placedAt: Date.now(), status: payload.payment === "cod" ? "awaiting_cod_confirmation" : "paid" };
     const all = store.get("ksa_orders_v1", []); all.unshift(order); store.set("ksa_orders_v1", all);
@@ -84,6 +88,7 @@ const api = {
   },
   /* INTEGRATION: Shiprocket tracking (by AWB) via our backend; status pushed by Shiprocket webhooks. */
   async track(no, phone) {
+    if (LIVE) return LIVE.track(no, phone);
     const o = store.get("ksa_orders_v1", []).find(o => o.no.toLowerCase() === no.trim().toLowerCase() && o.phone === phone.trim());
     if (!o) return { ok: false };
     const mins = (Date.now() - o.placedAt) / 60000;
@@ -563,14 +568,19 @@ views.checkout.after = () => {
     const pay = $("input[name=pay]:checked").value, t = cart.totals(pay === "cod");
     const payload = { phone: val("phone"), email: val("email"), name: val("name"), address: { addr1: val("addr1"), addr2: val("addr2"), city: val("city"), state: val("state"), pin: val("pin") },
       gstin: $("#b2b").checked ? val("gstin").toUpperCase() : "", company: val("company"), waUpdates: $("#wa_updates").checked, payment: pay, items: cart.items.map(i => ({ ...i, price: byId(i.id).price, title: byId(i.id).title })), totals: t, eta: pinInfo.eta, coupon: cart.coupon?.code || "" };
-    if (pay === "online") {
-      // INTEGRATION: open Razorpay Checkout here with the order_id from our backend.
+    if (pay === "online" && !LIVE) {
+      // Preview only: live mode opens Razorpay Checkout inside api.placeOrder.
       modal(`<div class="center" style="padding:1rem 0"><div class="label" style="margin-bottom:1rem">Payment gateway · preview</div>
         <p class="headline" style="font-size:1.6rem">${inr(t.total)}</p><p class="small">In the live store this window is the payment gateway's secure checkout (UPI, cards, net banking). Nothing is charged in this preview.</p>
         <div style="display:flex;gap:.75rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap"><button class="btn btn-primary" id="sim-ok">Simulate success</button><button class="btn btn-ghost" id="sim-fail">Simulate failure</button></div></div>`);
       $("#sim-ok").onclick = async () => { closeAll(); finish(await api.placeOrder(payload)); };
       $("#sim-fail").onclick = () => { closeAll(); toast("Payment didn't go through. Your bag is saved, try again or choose COD."); };
-    } else finish(await api.placeOrder(payload));
+    } else {
+      const btn = form.querySelector("button[type=submit], button:not([type])"); if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = "Placing your order…"; }
+      try { finish(await api.placeOrder(payload)); }
+      catch (err) { toast(err.cancelled ? "Payment cancelled. Your bag is saved, try again or choose COD." : err.message || "Something went wrong. Please try again."); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
+    }
   };
   const finish = o => { cart.clear(); store.sset(CK, {}); location.hash = "order-" + o.no.toLowerCase(); };
 };
@@ -587,7 +597,7 @@ views.order = no => {
       <div><div class="label">Ship to</div><p style="margin-top:.5rem">${esc(o.name)}<br>${esc(o.address.addr1)}${o.address.addr2 ? ", " + esc(o.address.addr2) : ""}<br>${esc(o.address.city)}, ${esc(o.address.state)} ${esc(o.address.pin)}</p></div></div>
       ${o.items.map(i => `<div class="line" style="grid-template-columns:64px minmax(0,1fr) auto"><div class="img">${shoeArt(byId(i.id), i.colour)}</div><div><div class="name">${esc(i.title)}</div><div class="meta">${esc(i.colour)} · Size ${esc(i.size)} · Qty ${i.qty}</div></div><div class="price">${inr(i.price * i.qty)}</div></div>`).join("")}
       <div class="totals" style="margin-top:1rem"><div class="grand"><span>${cod ? "To pay on delivery" : "Paid"}</span><span>${inr(o.totals.total)}</span></div><div class="small muted"><span>Includes GST</span><span>${inr(o.totals.gst)}</span></div></div></div>
-    ${cod ? `<p class="ph-note center" style="margin-top:1rem">Preview: <button class="link" id="cod-confirm">simulate WhatsApp “Confirm order” tap</button></p>` : ""}
+    ${cod && !LIVE ? `<p class="ph-note center" style="margin-top:1rem">Preview: <button class="link" id="cod-confirm">simulate WhatsApp “Confirm order” tap</button></p>` : ""}
     <div class="center section" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="#track">Track this order</a><a class="btn btn-ghost" href="#shop">Continue shopping</a></div></div>`;
 };
 views.order.after = no => {
@@ -611,8 +621,9 @@ views.track.after = () => {
     const o = r.order;
     $("#t-out").innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap"><div><div class="label">${esc(o.no)}</div><div class="small muted">${new Date(o.placedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${o.items.length} item(s)</div></div><span class="status">${esc(STAGES[r.stage - 1][0])}</span></div>
       <ul class="timeline">${STAGES.map(([t, d], i) => `<li class="${i + 1 < r.stage ? "done" : i + 1 === r.stage ? "now" : ""}">${t}<small>${i + 1 <= r.stage ? d : ""}</small></li>`).join("")}</ul>
-      <p class="small muted">Courier: ${ph("assigned by Shiprocket")} · AWB ${ph("pending")} · Expected ${esc(o.eta)}</p>
-      <p class="ph-note">Preview: status moves one step every 2 minutes. Live, it follows the courier's scans.</p></div>`;
+      ${r.canceled ? `<p class="small err">This order was cancelled.</p>` : r.codPending ? `<p class="small">Waiting for you to confirm this cash on delivery order on WhatsApp.</p>` : ""}
+      <p class="small muted">Courier: ${LIVE ? esc(r.courier || "assigned at dispatch") : ph("assigned by Shiprocket")} · AWB ${LIVE ? esc(r.awb || "shared on WhatsApp at dispatch") : ph("pending")}${o.eta ? ` · Expected ${esc(o.eta)}` : ""}</p>
+      ${LIVE ? "" : `<p class="ph-note">Preview: status moves one step every 2 minutes. Live, it follows the courier's scans.</p>`}</div>`;
   };
   if ($("#t-no").value && $("#t-ph").value) $("#tr").requestSubmit();
 };
@@ -774,4 +785,5 @@ function route() {
 shell();
 window.addEventListener("hashchange", route);
 route();
+if (LIVE) LIVE.refreshCatalog().then(route, e => { console.error("Live catalogue failed", e); toast("Couldn't load live stock. Showing the last saved catalogue."); });
 }

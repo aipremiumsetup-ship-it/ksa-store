@@ -13,6 +13,19 @@ when this is ported onto Medusa.
 | `img/p/` | Product photos extracted from the catalog PDF (FSRCNN 2x upscale of the PDF images, WebP; replace with originals when available) |
 | `img/brand/` | KSA logo: black and white mono lockups, stacked logo, mark |
 
+## Preview vs live
+
+`js/config.js` decides. With `url` empty the store runs on the mock data below (this is the claude.ai preview).
+With the Medusa backend url and publishable key filled in, `js/live.js` takes over:
+
+- stock and prices load from Medusa on every page load (articles not published in Medusa are hidden)
+- pincode check calls `GET /store/pincode`
+- coupons are tried on a scratch Medusa cart
+- checkout builds a Medusa cart, picks the prepaid or COD shipping option, opens Razorpay Checkout for online payment, then completes the cart (the backend re-checks the payment with Razorpay itself)
+- tracking calls `GET /store/order-status?no=&phone=`
+
+Still mock in live mode: WhatsApp OTP login, bulk enquiry form, newsletter.
+
 ## Integration seams (`api` in js/app.js)
 
 | Method | Today | Live |

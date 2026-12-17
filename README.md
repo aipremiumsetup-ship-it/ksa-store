@@ -5,7 +5,7 @@ Online store for Kay Ess Ay Enterprises Pvt. Ltd. (Lee Cooper formal shoes), to 
 | Folder | What it is |
 | --- | --- |
 | `apps/backend` | Medusa v2 commerce backend: catalog, cart, orders, stock, Razorpay, Shiprocket, WhatsApp, GST invoices |
-| `apps/storefront-html` | The storefront (static HTML/JS). Its `api` object in `js/app.js` is where calls to the backend go |
+| `apps/storefront-html` | The storefront (static HTML/JS). Set the backend url and publishable key in `js/config.js` to run it on live data; leave them empty for the mock preview |
 | `tools/` | One-off helpers, e.g. the stock sheet converter |
 
 ## Run the backend locally
@@ -25,6 +25,7 @@ With no Razorpay, Shiprocket or WhatsApp keys the backend runs in test mode: Shi
 - **Payments**: Razorpay provider (`src/modules/razorpay`) plus Cash on Delivery. Webhook: `/hooks/payment/razorpay_razorpay`.
 - **Shipping**: Shiprocket provider (`src/modules/shiprocket`): free above ₹999, else ₹79; COD adds ₹49. Pincode check at `GET /store/pincode?pin=`. Tracking webhook `/hooks/shiprocket` (expose it at a path without "shiprocket" in it).
 - **WhatsApp**: Cloud API provider (`src/modules/whatsapp`), templates in `src/lib/whatsapp-templates.ts`. COD orders get a Confirm/Cancel message; unconfirmed COD orders auto-cancel after 24 hours. Webhook `/hooks/whatsapp`.
+- **Order tracking**: `GET /store/order-status?no=KSA12&phone=98xxxxxxxx` (order number and delivery mobile must match).
 - **GST invoices**: `src/modules/gst-invoice`. 5% up to ₹2,500 a pair, 18% above; CGST+SGST inside Delhi, IGST outside; shipping taxed at the shoes' rate. Numbered `KSA/2026-27/000001`. PDF at `GET /store/orders/:id/invoice`.
 - **Stock from the stock sheet**: website stock follows `Stock_Sheet.xlsm` (a pair counts while its Use Date is blank).
   - Automatic: put the sheet in Google Drive (shared as "Anyone with the link: Viewer") and set `STOCK_SHEET_URL` to its share link; it syncs every 10 minutes. Google Sheets links work too.
