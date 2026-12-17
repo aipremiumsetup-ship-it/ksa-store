@@ -35,7 +35,7 @@ With no Razorpay, Shiprocket or WhatsApp keys the backend runs in test mode: Shi
 
 ## Catalog notes
 
-Article 3092 is in the stock sheet but not the catalog PDF. It's in the backend as a **draft** (not on sale) until its price, style name and photos are confirmed; publish it from the Medusa admin.
+Article 3092 (Driving Loafer) comes from the Lee Cooper Institutional Sales Catalogue 2026. It is a **draft** in the backend until its MRP is confirmed (₹2,999 is a stand-in); publish it from the Medusa admin.
 
 ## Still to confirm before launch
 

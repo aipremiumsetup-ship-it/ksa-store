@@ -140,7 +140,7 @@ const cart = {
 /* ---------------------------------------------------------------------
    SHELL: announcement, header, drawers, footer
    --------------------------------------------------------------------- */
-const NAV = [["#shop", "Shop all"], ["#shop-new", "New in"], ["#shop-lace-ups", "Lace-ups"], ["#shop-slip-ons", "Slip-ons"], ["#shop-boots", "Boots"],
+const NAV = [["#shop", "Shop all"], ["#shop-new", "New in"], ["#shop-lace-ups", "Lace-ups"], ["#shop-slip-ons", "Slip-ons"], ["#shop-boots", "Boots"], ["#shop-loafers", "Loafers"],
   ["#size-guide", "Size guide"], ["#bulk-orders", "Bulk and institutional"]];
 const ANN = ["Free shipping on orders above ₹ 999", "Easy size exchange within 7 days", "Cash on delivery available", "Genuine Lee Cooper · GST invoice with every order"];
 const TONES = [["leather", "Warm leather"], ["teal", "KSA teal"], ["navy", "Navy and tan"]];
@@ -188,8 +188,8 @@ function shell() {
     <div class="fcols">
       <div><img src="img/brand/logo-leather.png" alt="KSA, Kay Ess Ay Enterprises Pvt Ltd" style="width:120px" data-logo="logo">
         <p style="margin-top:1.25rem;max-width:320px">Genuine ${esc(S.partnerBrand)} footwear, shipped across India from our Delhi fulfilment centre.</p>
-        <p class="small">${esc(S.legalName)}<br>${ph(S.address)}<br>${ph(S.gstin)}<br>${esc(S.phone)} · ${esc(S.email)}</p></div>
-      <div><h4>Shop</h4>${NAV.slice(0, 6).map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div>
+        <p class="small">${esc(S.legalName)}<br>${esc(S.address)}<br>${esc(S.gstin)}<br>${esc(S.phone)} · ${esc(S.email)}</p></div>
+      <div><h4>Shop</h4>${NAV.slice(0, 7).map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div>
       <div><h4>Help</h4><a href="#track">Track your order</a><a href="#size-guide">Size guide</a><a href="#policy-shipping">Shipping</a><a href="#policy-returns">Returns and exchanges</a><a href="#policy-refund">Refunds</a><a href="#contact">Contact us</a></div>
       <div><h4>Company</h4><a href="#about">About us</a><a href="#bulk-orders">Bulk and institutional</a><a href="#policy-terms">Terms of use</a><a href="#policy-privacy">Privacy policy</a><a href="#policy-grievance">Grievance officer</a></div>
     </div>
@@ -234,7 +234,7 @@ function renderSearch(q) {
     $$("[data-q]", box).forEach(b => b.onclick = () => { $("#q").value = b.dataset.q; renderSearch(b.dataset.q); }); return; }
   // INTEGRATION: Meilisearch/Medusa search plugin for typo tolerance. Here: token match on title, category, colour, id.
   const toks = q.split(/\s+/);
-  const hits = P.filter(p => toks.every(t => [p.title, p.cat, p.gender, p.colours.join(" "), p.id, p.cat === "slip-ons" ? "slip-on loafer" : p.cat === "boots" ? "boot ankle" : "derby lace-up formal"].join(" ").toLowerCase().includes(t)));
+  const hits = P.filter(p => toks.every(t => [p.title, p.cat, p.gender, p.colours.join(" "), p.id, p.cat === "slip-ons" ? "slip-on formal" : p.cat === "boots" ? "boot ankle" : p.cat === "loafers" ? "loafer driving moccasin slip-on casual" : "derby lace-up formal"].join(" ").toLowerCase().includes(t)));
   box.innerHTML = hits.length ? `<p class="small muted" style="margin-bottom:1rem">${hits.length} result${hits.length > 1 ? "s" : ""}</p><div class="grid">${hits.slice(0, 8).map(card).join("")}</div>`
     : `<p>No matches for “${esc(q)}”. Try “derby” or “boot”.</p>`;
   $$("a", box).forEach(a => a.addEventListener("click", closeAll));
@@ -268,7 +268,7 @@ function renderCart() {
    --------------------------------------------------------------------- */
 function card(p) {
   const sale = p.price < p.mrp;
-  return `<a class="card" href="#p-${p.id}"><div class="img">${shoeArt(p, p.colours[0], { label: p.title })}
+  return `<a class="card" href="#p-${p.id}"><div class="img">${shoeArt(p, p.colours.find(c => inStock(p, c)) || p.colours[0], { label: p.title })}
     ${!inStock(p) ? '<span class="tag">Sold out</span>' : sale && off(p) >= 30 ? `<span class="tag sale">${off(p)}% off</span>` : p.isNew ? '<span class="tag">New</span>' : ""}</div>
     <div class="name">${esc(p.title)}</div>
     <div class="price">${inr(p.price)}${sale ? `<span class="mrp">${inr(p.mrp)}</span>` : ""}</div>
@@ -360,7 +360,7 @@ views.home.after = () => {
 const SHOP_META = {
   shop: ["Shop all", "Lee Cooper formal shoes for men, EU sizes 39 to 45."], new: ["New in", "The latest articles in the range."],
   men: ["Men", "Lace-ups, slip-ons and boots."], formal: ["All formal shoes", "Lace-ups, slip-ons and boots for work and occasions."],
-  "lace-ups": ["Lace-ups", "Derbies with open lacing."], "slip-ons": ["Slip-ons", "Laceless formal shoes with elastic gussets."], boots: ["Boots", "Lace-up ankle boots."]
+  "lace-ups": ["Lace-ups", "Derbies with open lacing."], "slip-ons": ["Slip-ons", "Laceless formal shoes with elastic gussets."], boots: ["Boots", "Lace-up ankle boots."], loafers: ["Loafers", "Soft driving loafers with a moc-toe stitch."]
 };
 let filt = { size: [], colour: [], price: [], cat: [], instock: true, sort: "featured" };
 const PRICE_BANDS = [[0, 999, "Under ₹ 999"], [1000, 2499, "₹ 1,000 – 2,499"], [2500, 3999, "₹ 2,500 – 3,999"], [4000, 99999, "₹ 4,000 and above"]];
@@ -385,8 +385,7 @@ function shopView(key) {
       <div class="fhead" style="display:block;margin-top:1.5rem"><button class="btn btn-primary btn-block" id="f-apply">Show results</button></div></aside>
     <div><div class="toolbar"><button class="btn btn-ghost filter-btn" id="f-open">Filter</button><span id="f-count" class="small"></span>
       <label class="small">Sort <select id="sort" aria-label="Sort">${[["featured", "Featured"], ["new", "Newest"], ["low", "Price: low to high"], ["high", "Price: high to low"], ["off", "Biggest discount"]].map(([v, t]) => `<option value="${v}"${filt.sort === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-      <div class="active-filters" id="chips"></div><div class="grid" id="results"></div>
-      <p class="ph-note" style="margin-top:2.5rem">Sample catalogue for layout. Real products, photos and stock come from your catalog file.</p></div></div></div>`;
+      <div class="active-filters" id="chips"></div><div class="grid" id="results"></div></div></div></div>`;
 }
 function applyShop(key) {
   let list = listFor(key).filter(p =>
@@ -423,7 +422,7 @@ function shopAfter(key) {
 let pdpSel = {};
 views.product = id => {
   const p = byId(id); if (!p) return views.notfound();
-  const sel = pdpSel[id] ||= { colour: p.colours[0], size: null, qty: 1, img: 0 };
+  const sel = pdpSel[id] ||= { colour: p.colours.find(c => inStock(p, c)) || p.colours[0], size: null, qty: 1, img: 0 };
   const cat = C.find(c => c.id === p.cat), sale = p.price < p.mrp, isSock = false, imgs = p.images[sel.colour], sz = sizesOf(p, sel.colour), cIn = inStock(p, sel.colour);
   const related = P.filter(x => x.cat === p.cat && x.id !== p.id).concat(P.filter(x => x.cat !== p.cat && x.gender === p.gender)).slice(0, 4);
   return `<div class="wrap">${crumbs([["#home", "Home"], ["#shop-" + p.cat, cat.name], ["", p.title]])}
@@ -443,11 +442,11 @@ views.product = id => {
     <div class="pincode"><div class="label">Check delivery</div><form id="pin-form"><input id="pin" type="text" inputmode="numeric" maxlength="6" placeholder="Enter pincode" aria-label="Pincode" value="${esc(store.get("ksa_pin", ""))}"><button class="btn btn-ghost">Check</button></form><div class="pin-result" id="pin-result" aria-live="polite"></div></div>
     <div class="mini-trust"><span>Free shipping above ₹ 999</span><span>Free size exchange, 7 days</span><span>Cash on delivery</span><span>Genuine product, GST invoice</span></div>
     <div class="acc"><details open><summary class="label">Details</summary><div class="body"><p>${esc(p.blurb)}</p>
-      <dl class="spec"><dt>Upper / material</dt><dd>${esc(p.material)}</dd><dt>Sole</dt><dd>${esc(p.sole)}</dd><dt>Colour</dt><dd>${esc(sel.colour)}</dd></dl></div></details>
+      <dl class="spec"><dt>Upper</dt><dd>${esc(p.material)}</dd><dt>Sole</dt><dd>${esc(p.sole)}</dd><dt>Lining</dt><dd>${esc(p.lining)}</dd><dt>Heel</dt><dd>${esc(p.heel)}</dd><dt>Toe</dt><dd>${esc(p.toe)}</dd><dt>Closure</dt><dd>${esc(p.closure)}</dd><dt>Wear</dt><dd>${esc(p.occasion)}</dd><dt>Colour</dt><dd>${esc(sel.colour)}</dd></dl></div></details>
     <details><summary class="label">Legal information</summary><div class="body"><dl class="spec">
       <dt>MRP</dt><dd>${inr(p.mrp)} (incl. of all taxes)</dd><dt>Net quantity</dt><dd>${isSock ? esc(p.title.split(",")[1]?.trim() || "1 pack") : "1 pair"}</dd>
       <dt>Country of origin</dt><dd>${ph("As printed on the box")}</dd><dt>Manufactured / imported by</dt><dd>${ph(S.manufacturer)}</dd>
-      <dt>Sold by</dt><dd>${esc(S.legalName)}, ${ph(S.gstin)}</dd><dt>Customer care</dt><dd>${esc(S.email)}, ${ph(S.phone)}</dd></dl></div></details>
+      <dt>Sold by</dt><dd>${esc(S.legalName)}, ${esc(S.gstin)}</dd><dt>Customer care</dt><dd>${esc(S.email)}, ${esc(S.phone)}</dd></dl></div></details>
     <details><summary class="label">Shipping, exchange and returns</summary><div class="body"><p>Dispatched in 1 to 2 working days. Free size exchange within 7 days of delivery if unworn and in the original box. <a class="link" href="#policy-returns">Read the policy</a></p></div></details>
     <details><summary class="label">Care</summary><div class="body"><p>${isSock ? "Machine wash cold, inside out. Do not tumble dry." : "Wipe with a dry cloth, use a shoe tree, and let them rest a day between wears. Condition leather every few weeks."}</p></div></details>
     <details><summary class="label">Reviews</summary><div class="body"><p class="muted">No reviews yet. Bought this? You'll get a WhatsApp link to review after delivery.</p></div></details></div>
@@ -680,9 +679,9 @@ views.about = () => `<div>${crumbs([["#home", "Home"], ["", "About"]]).replace('
   <section class="split" style="min-height:460px"><div class="media"><img src="img/p/1473-brown-4.webp" alt="" loading="lazy"></div>
   <div class="text"><div class="eyebrow">About us</div><h2>${esc(S.legalName)}</h2>
     <p>Incorporated in February 2025, Kay Ess Ay Enterprises is an MSME-registered trading and distribution company based in New Delhi. We supply footwear, apparel and lifestyle products to institutional buyers, government tenders and a dealer network across India, sourcing directly from partner factories and brands including ${esc(S.partnerBrand)} and Liberty.</p>
-    <p>This store is the same genuine stock, sold direct, packed at our fulfilment centre in Nithari, Delhi, invoiced with GST and backed by a free size exchange.</p></div></section>
+    <p>This store is the same genuine stock, sold direct, packed at our fulfilment centre in Pitampura, Delhi, invoiced with GST and backed by a free size exchange.</p></div></section>
   <section class="section"><div class="wrap"><div class="features">${[["Direct sourcing", "We buy straight from partner factories and brands, with no middlemen, so prices stay honest."],
-      ["Fulfilment centre", "Our own warehouse in Nithari, Delhi, so orders are packed and dispatched quickly."],
+      ["Fulfilment centre", "Our own warehouse in Pitampura, Delhi, so orders are packed and dispatched quickly."],
       ["Customisation and branding", "For institutions and companies: product branding, packaging branding and size-wise packing."]]
     .map(([h, t]) => `<div><h3>${h}</h3><p class="small">${t}</p></div>`).join("")}</div></div></section>
   <section class="wrap" style="padding-bottom:var(--section-y)">${trustStrip()}</section></div>`;
@@ -734,7 +733,7 @@ const POL = {
     <h2>Marketing</h2><p>We send offers on WhatsApp or email only if you tick the consent box. Reply STOP or change it in your account at any time.</p>
     <h2>Your rights</h2><p>Ask for a copy, correction or deletion of your data from your account page or by writing to our grievance officer. We respond within the time the law sets.</p>
     <p class="ph-note">Draft. Final text to be reviewed before launch.</p>`],
-  terms: ["Terms of use", `<p>By using this site and placing an order you agree to these terms.</p><h2>Seller</h2><p>${esc(S.legalName)}, ${ph(S.address)}, ${ph(S.gstin)}.</p>
+  terms: ["Terms of use", `<p>By using this site and placing an order you agree to these terms.</p><h2>Seller</h2><p>${esc(S.legalName)}, ${esc(S.address)}, ${esc(S.gstin)}.</p>
     <h2>Prices</h2><p>All prices are in Indian rupees and include GST. MRP is shown on every product. We may correct obvious pricing errors and will refund in full if we cancel an order.</p>
     <h2>Orders</h2><p>An order is accepted when payment succeeds or, for cash on delivery, when you confirm it on WhatsApp.</p>
     <h2>Governing law</h2><p>These terms are governed by the laws of India. Courts at ${ph("city")} have jurisdiction.</p><p class="ph-note">Draft. Final text to be reviewed before launch.</p>`],
@@ -745,7 +744,7 @@ const POL_NAV = () => `<div class="policy-nav">${Object.entries(POL).map(([k, [t
 views.policy = k => { const p = POL[k]; if (!p) return views.notfound();
   return `<div class="wrap">${crumbs([["#home", "Home"], ["", p[0]]])}<div class="page-title"><h1>${p[0]}</h1></div>${POL_NAV().replace(`data-p="${k}"`, 'class="on"')}<div class="prose">${p[1]}</div></div>`; };
 views.contact = () => `<div class="wrap">${crumbs([["#home", "Home"], ["", "Contact"]])}<div class="page-title"><h1>Contact us</h1><p>We reply on WhatsApp fastest, Monday to Saturday, 10 am to 7 pm.</p></div>${POL_NAV().replace('data-p="contact"', 'class="on"')}
-  <div class="prose"><dl class="spec"><dt>WhatsApp</dt><dd>${S.whatsapp ? `<a class="link" href="https://wa.me/${esc(S.whatsapp)}">Chat with us</a>` : ph("WhatsApp number to be added")}</dd><dt>Email</dt><dd>${esc(S.email)}</dd><dt>Phone</dt><dd>${ph(S.phone)}</dd><dt>Address</dt><dd>${ph(S.address)}</dd><dt>GSTIN</dt><dd>${ph(S.gstin)}</dd></dl>
+  <div class="prose"><dl class="spec"><dt>WhatsApp</dt><dd>${S.whatsapp ? `<a class="link" href="https://wa.me/${esc(S.whatsapp)}">Chat with us</a>` : ph("WhatsApp number to be added")}</dd><dt>Email</dt><dd>${esc(S.email)}</dd><dt>Phone</dt><dd>${esc(S.phone)}</dd><dt>Address</dt><dd>${esc(S.address)}</dd><dt>GSTIN</dt><dd>${esc(S.gstin)}</dd></dl>
   <h2>Bulk orders</h2><p>For uniform, gifting or dealer enquiries, use the <a class="link" href="#bulk-orders">bulk order form</a>.</p></div></div>`;
 views.notfound = () => `<div class="narrow center section"><h1 class="headline">Page not found</h1><p style="margin:1rem 0 2rem">The link may be old. Try the collection instead.</p><a class="btn btn-primary" href="#shop">Shop all</a></div>`;
 

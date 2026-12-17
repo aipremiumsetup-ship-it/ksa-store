@@ -82,6 +82,7 @@ export default async function initial_data_seed({ container }: { container: Medu
       { name: "Lace-ups", handle: "lace-ups", is_active: true },
       { name: "Slip-ons", handle: "slip-ons", is_active: true },
       { name: "Boots", handle: "boots", is_active: true },
+      { name: "Loafers", handle: "loafers", is_active: true },
     ] },
   })
   const allColours = [...new Set(ARTICLES.flatMap((a) => a.colours))]

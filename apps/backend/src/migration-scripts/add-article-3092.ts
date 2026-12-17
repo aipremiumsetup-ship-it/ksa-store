@@ -12,7 +12,7 @@ export default async function addArticle3092({ container }: { container: MedusaC
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const a = ARTICLES.find((x) => x.id === "3092")!
-  const { data: existing } = await query.graph({ entity: "product", fields: ["id"], filters: { handle: a.handle } })
+  const { data: existing } = await query.graph({ entity: "product", fields: ["id"], filters: { handle: [a.handle, "lee-cooper-3092-formal-shoe"] } as any })
   if (existing.length) return
   const { data: products } = await query.graph({ entity: "product", fields: ["id", "categories.id", "categories.handle", "sales_channels.id", "shipping_profile.id", "options.title", "options.values.value"] })
   const ref: any = products[0]
@@ -23,7 +23,7 @@ export default async function addArticle3092({ container }: { container: MedusaC
   await createProductsWorkflow(container).run({
     input: { products: [{
       title: a.title, handle: a.handle, description: a.description, status: ProductStatus.DRAFT,
-      category_ids: [(cats as any[]).find((c) => c.handle === a.category)!.id],
+      category_ids: [((cats as any[]).find((c) => c.handle === a.category) ?? (cats as any[]).find((c) => c.handle === "slip-ons"))!.id],
       shipping_profile_id: ref.shipping_profile?.id, weight: 1000, origin_country: "in", hs_code: "6403",
       metadata: { article: a.id, brand: "Lee Cooper", mrp: a.mrp },
       options: [{ title: "Colour", values: a.colours }, { title: "Size", values: SIZES }],
