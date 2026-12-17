@@ -1,0 +1,57 @@
+/**
+ * WhatsApp templates the store sends. Each must be created and approved in
+ * Meta WhatsApp Manager with EXACTLY this name, language and body variable order.
+ * Category matters for price and opt-in rules: utility = order updates (no
+ * marketing consent needed); authentication = login codes; marketing = opt-in only.
+ */
+export type TemplateDef = {
+  name: string
+  language: string
+  category: "UTILITY" | "AUTHENTICATION" | "MARKETING"
+  /** Keys read from notification.data, in body {{1}}, {{2}} ... order. */
+  body: string[]
+  /** Quick-reply buttons: payload is built as `${prefix}:${data.order_id}`. */
+  quickReplies?: string[]
+  /** URL button suffix key (template URL ends with {{1}}). */
+  urlSuffix?: string
+  /** Suggested body text to submit to Meta (for reference). */
+  sample: string
+}
+
+export const TEMPLATES: Record<string, TemplateDef> = {
+  "order-confirmed": {
+    name: "ksa_order_confirmed", language: "en", category: "UTILITY",
+    body: ["name", "order_no", "amount", "eta"], urlSuffix: "order_no",
+    sample: "Hi {{1}}, your order {{2}} for ₹{{3}} is confirmed. Expected delivery: {{4}}. Your GST invoice is attached to your email. Track it any time below.",
+  },
+  "cod-confirm": {
+    name: "ksa_cod_confirm", language: "en", category: "UTILITY",
+    body: ["name", "order_no", "amount"], quickReplies: ["COD_CONFIRM", "COD_CANCEL"],
+    sample: "Hi {{1}}, please confirm your cash on delivery order {{2}} for ₹{{3}}. We ship only after you confirm. Unconfirmed orders are cancelled after 24 hours.",
+  },
+  "order-cancelled": {
+    name: "ksa_order_cancelled", language: "en", category: "UTILITY",
+    body: ["name", "order_no", "reason"],
+    sample: "Hi {{1}}, your order {{2}} has been cancelled: {{3}}. If this is a mistake, reply here and we'll help.",
+  },
+  "order-shipped": {
+    name: "ksa_order_shipped", language: "en", category: "UTILITY",
+    body: ["name", "order_no", "courier", "awb"], urlSuffix: "awb",
+    sample: "Good news {{1}}! Order {{2}} has shipped with {{3}}, AWB {{4}}. Track it below.",
+  },
+  "out-for-delivery": {
+    name: "ksa_out_for_delivery", language: "en", category: "UTILITY",
+    body: ["name", "order_no", "amount_due"],
+    sample: "Hi {{1}}, order {{2}} is out for delivery today. Amount to pay on delivery: ₹{{3}} (0 if prepaid).",
+  },
+  "order-delivered": {
+    name: "ksa_order_delivered", language: "en", category: "UTILITY",
+    body: ["name", "order_no"], quickReplies: ["FIT_OK", "FIT_EXCHANGE"],
+    sample: "Delivered! Hi {{1}}, how's the fit on order {{2}}? If the size isn't right, tap below for a free exchange within 7 days.",
+  },
+  "login-code": {
+    name: "ksa_login_code", language: "en", category: "AUTHENTICATION",
+    body: ["code"], urlSuffix: "code",
+    sample: "Meta's fixed authentication template: '{{1}} is your verification code.' with a copy-code button.",
+  },
+}
