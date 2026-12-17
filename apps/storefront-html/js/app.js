@@ -320,7 +320,7 @@ views.home = () => {
     <div class="center" style="margin-top:2.5rem"><a class="btn btn-ghost" href="#shop">Shop all</a></div></div></section>
 
   <section class="section band"><div class="wrap">${secHead("Collections", "Shop by category")}
-    <div class="tiles">${C.map(c => `<a class="tile" href="#shop-${c.id}"><div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div><div class="label"><span>${c.name}</span><span>→</span></div></a>`).join("")}</div></div></section>
+    <div class="tiles">${C.filter(c => c.id !== "formal").map(c => `<a class="tile" href="#shop-${c.id}"><div class="img"><img src="${c.img}" alt="${c.name}" loading="lazy"></div><div class="label"><span>${c.name}</span><span>→</span></div></a>`).join("")}</div></div></section>
 
   <section class="split"><div class="media"><img src="img/p/1473-jacobin-4.webp" alt="Lee Cooper 1473 in Jacobin" loading="lazy"></div>
     <div class="text"><div class="eyebrow">Signature</div><h2>The 1473 in Jacobin</h2>

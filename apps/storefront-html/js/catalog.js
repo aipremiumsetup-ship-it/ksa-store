@@ -69,11 +69,11 @@ const SPECS = {
 window.PRODUCTS.forEach(p => { p.stock = STOCK_SHEET[p.id] || {}; Object.assign(p, SPECS[p.id] || {}); });
 
 window.CATEGORIES = [
-  { id: "lace-ups", name: "Lace-ups", img: "img/p/1473-tan-4.webp" },
-  { id: "slip-ons", name: "Slip-ons", img: "img/p/1474-tan-1.webp" },
-  { id: "boots", name: "Boots", img: "img/p/9519-black-4.webp" },
-  { id: "loafers", name: "Loafers", img: "img/p/3092-black-1.webp" },
-  { id: "formal", name: "All formal shoes", img: "img/p/2157-brown-4.webp" }
+  { id: "lace-ups", name: "Lace-ups", img: "img/cat/cat-lace-ups.webp" },
+  { id: "slip-ons", name: "Slip-ons", img: "img/cat/cat-slip-ons.webp" },
+  { id: "boots", name: "Boots", img: "img/cat/cat-boots.webp" },
+  { id: "loafers", name: "Loafers", img: "img/cat/cat-loafers.webp" },
+  { id: "formal", name: "All formal shoes", img: "img/cat/cat-formal.webp" }
 ];
 
 /* Image helper. Accepts a product (or id) and a colour; i = photo index.
