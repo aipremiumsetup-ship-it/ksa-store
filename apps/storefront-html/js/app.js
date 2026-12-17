@@ -303,18 +303,19 @@ const views = {};
 views.home = () => {
   const newIn = P;
   const slides = [
-    { img: "img/p/1473-black-4.webp", eb: "The formal edit", h: "Made for the long day", p: "Lee Cooper lace-ups, slip-ons and boots, shipped from our Delhi fulfilment centre.", cta: ["#shop", "Shop the collection"] },
-    { img: "img/p/1473-tan-4.webp", eb: "Four colours", h: "The 1473 derby", p: "Black, tan, brown and a deep wine Jacobin. One last, four moods.", cta: ["#p-1473", "Discover the 1473"] },
-    { img: "img/p/9519-black-4.webp", eb: "Monsoon ready", h: "Lace-up ankle boots", p: "A deep-lugged sole and a padded collar for wet streets and long commutes.", cta: ["#p-9519", "Shop the 9519"] }
+    { img: "img/banners/hero-studio-1473-tan.webp", eb: "The formal edit", h: "Made for the long day", p: "Lee Cooper lace-ups, slip-ons, boots and loafers, shipped from our Delhi fulfilment centre.", cta: ["#shop", "Shop the collection"] },
+    { img: "img/banners/hero-lifestyle-1474-jacobin.webp", eb: "Laceless and sharp", h: "The 1474 slip-on", p: "Twin elastic gussets, a polished finish and four colours, from black to a deep wine Jacobin.", cta: ["#p-1474", "Discover the 1474"] },
+    { img: "img/banners/hero-studio-3092-black.webp", eb: "New in", h: "The 3092 driving loafer", p: "Soft leather, a hand-stitched moc toe and a grippy driving sole. Weekends, sorted.", cta: ["#p-3092", "Shop the 3092"] },
+    { img: "img/banners/hero-studio-9519-black.webp", eb: "Monsoon ready", h: "Lace-up ankle boots", p: "A deep-lugged sole and a padded collar for wet streets and long commutes.", cta: ["#p-9519", "Shop the 9519"] }
   ];
   return `
-  <section class="hero" aria-roledescription="carousel"><div class="slides" id="slides">${slides.map((s, i) => `
+  <section class="hero bnr" aria-roledescription="carousel"><div class="slides" id="slides">${slides.map((s, i) => `
     <div class="slide" aria-label="Slide ${i + 1} of ${slides.length}"><div class="art"><img src="${s.img}" alt="" ${i ? 'loading="lazy"' : ""}></div>
-      <div class="copy"><div class="eyebrow">${s.eb}</div><h1>${s.h}</h1><p>${s.p}</p><a class="btn btn-ghost on-dark" href="${s.cta[0]}">${s.cta[1]}</a></div></div>`).join("")}</div>
+      <div class="copy"><div class="eyebrow">${s.eb}</div><h1>${s.h}</h1><p>${s.p}</p><a class="btn btn-primary" href="${s.cta[0]}">${s.cta[1]}</a></div></div>`).join("")}</div>
     <button class="hero-nav prev" id="h-prev" aria-label="Previous slide">${icon.left}</button><button class="hero-nav next" id="h-next" aria-label="Next slide">${icon.right}</button>
     <div class="hero-dots">${slides.map((_, i) => `<button data-s="${i}" aria-label="Go to slide ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("")}</div></section>
 
-  <section class="section"><div class="wrap">${secHead("The collection", "Lee Cooper formal shoes", "Four articles, eleven colourways, EU sizes 39 to 45.")}
+  <section class="section"><div class="wrap">${secHead("The collection", "Lee Cooper leather shoes", "Five articles, fourteen colourways, EU sizes 39 to 45.")}
     <div class="grid">${newIn.map(card).join("")}</div>
     <div class="center" style="margin-top:2.5rem"><a class="btn btn-ghost" href="#shop">Shop all</a></div></div></section>
 
@@ -334,8 +335,8 @@ views.home = () => {
     <a class="link" href="#about">Read our story</a></div></section>
 
 
-  <section class="campaign"><div class="art"><img src="img/p/2157-black-4.webp" alt="" loading="lazy"></div><div class="inner"><div class="eyebrow" style="color:#e9d3b0">For teams and institutions</div>
-    <h2>Formal shoes, by the hundred</h2><p style="color:#ddd;margin-bottom:1.5rem">Uniform and gifting orders with size-wise packing, your branding on the box and a GST invoice.</p><a class="btn btn-ghost on-dark" href="#bulk-orders">Get a bulk quote</a></div></section>
+  <section class="campaign bnr"><div class="art"><img src="img/banners/banner-lifestyle-1474-jacobin.webp" alt="" loading="lazy"></div><div class="inner"><div class="eyebrow">For teams and institutions</div>
+    <h2>Formal shoes, by the hundred</h2><p>Uniform and gifting orders with size-wise packing, your branding on the box and a GST invoice.</p><a class="btn btn-primary" href="#bulk-orders">Get a bulk quote</a></div></section>
 
   <section class="section"><div class="wrap">${secHead("Why buy here", "The KSA promise")}
     <div class="features">${[["img/p/1473-black-3.webp", "Genuine stock", "Sourced through our distribution partnership, invoiced with GST, never grey-market."],

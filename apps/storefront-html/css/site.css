@@ -427,3 +427,37 @@ body { background: var(--paper); }
 .campaign .art::after { display: none; }
 .campaign .inner { align-self: center; padding: 3rem clamp(1.5rem, 5vw, 5rem); }
 @media (max-width: 800px) { .campaign { grid-template-columns: 1fr; } .campaign .art { height: 100vw; max-height: 520px; } .campaign .inner { text-align: center; } }
+
+/* ---- Banner hero and campaign: full-width photo on warm ivory, copy on the left (Dec 2026 banners) ---- */
+.hero.bnr { background: var(--paper); color: var(--ink); }
+.hero.bnr .slide { display: block; position: relative; height: auto; min-height: 0; aspect-ratio: 12 / 5; max-height: 680px; }
+.hero.bnr .slide .art { position: absolute; inset: 0; background: var(--paper); }
+.hero.bnr .slide .art img { object-position: right center; }
+.hero.bnr .slide .copy { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(46%, 560px); text-align: left; padding: 0 clamp(1.5rem, 5vw, 4.5rem); max-width: none; }
+.hero.bnr .slide .copy .eyebrow { color: var(--accent) !important; }
+.hero.bnr .slide .copy h1 { color: var(--ink); }
+.hero.bnr .slide .copy p { color: var(--ink-muted); }
+.hero.bnr .hero-nav { color: var(--ink); }
+.hero.bnr .hero-nav.next { right: .5rem; }
+.hero.bnr .hero-dots button::after { background: rgb(43 29 20 / .3); }
+.hero.bnr .hero-dots button.on::after { background: var(--ink); }
+.campaign.bnr { background: var(--paper); color: var(--ink); text-align: left; display: flex; align-items: center; min-height: 0; aspect-ratio: 3 / 1; position: relative; }
+.campaign.bnr .art { position: absolute; inset: 0; }
+.campaign.bnr .art img { width: 100%; height: 100%; object-fit: cover; }
+.campaign.bnr .inner { position: relative; margin: 0; }
+.campaign.bnr .art::after { display: none; }
+.campaign.bnr .art img { object-position: right center; }
+.campaign.bnr .inner { padding: 2rem clamp(1.5rem, 5vw, 4.5rem); max-width: min(56%, 620px); }
+.campaign.bnr h2 { color: var(--ink); }
+.campaign.bnr p { color: var(--ink-muted); margin-bottom: 1.5rem; }
+.campaign.bnr .eyebrow { color: var(--accent) !important; }
+@media (max-width: 800px) {
+  .hero.bnr .slide { aspect-ratio: auto; max-height: none; }
+  .hero.bnr .slide .art { position: relative; aspect-ratio: 16 / 10; height: auto; max-height: none; }
+  .hero.bnr .slide .art img { object-position: right center; }
+  .hero.bnr .slide .copy { position: relative; transform: none; width: auto; top: auto; text-align: center; padding: 1.75rem 1.5rem 4rem; }
+  .campaign.bnr { aspect-ratio: auto; display: block; }
+  .campaign.bnr .art { position: relative; aspect-ratio: 1 / 1; inset: auto; }
+  .campaign.bnr .art img { object-position: right center; }
+  .campaign.bnr .inner { max-width: none; text-align: center; padding: 2rem 1.5rem 3rem; }
+}

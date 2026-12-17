@@ -8,9 +8,10 @@ when this is ported onto Medusa.
 | File | What it holds |
 |---|---|
 | `css/site.css` | Design tokens and every component (port to `globals.css`) |
-| `js/catalog.js` | Store config, catalog (4 Lee Cooper articles, 11 colourways), image helper |
+| `js/catalog.js` | Store config, catalog (5 Lee Cooper articles, 14 colourways), image helper |
 | `js/app.js` | Shell, cart, router, all views, and the `api` seam |
 | `img/p/` | Product photos, 1600x2000 WebP on white, enhanced from the Lee Cooper Institutional Catalogue 2026 (see /mnt/project-files/photos/README) |
+| `img/banners/` | Home hero slides (2400x1000) and the bulk-order banner (1920x640), warm leather, no text baked in |
 | `img/brand/` | KSA logo: black and white mono lockups, stacked logo, mark |
 
 ## Preview vs live
