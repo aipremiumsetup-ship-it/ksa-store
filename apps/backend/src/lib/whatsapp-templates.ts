@@ -49,6 +49,11 @@ export const TEMPLATES: Record<string, TemplateDef> = {
     body: ["name", "order_no"], quickReplies: ["FIT_OK", "FIT_EXCHANGE"],
     sample: "Delivered! Hi {{1}}, how's the fit on order {{2}}? If the size isn't right, tap below for a free exchange within 7 days.",
   },
+  "review-request": {
+    name: "ksa_review_request", language: "en", category: "UTILITY",
+    body: ["name", "order_no"], urlSuffix: "review_ref",
+    sample: "Hi {{1}}, how are you finding your Lee Cooper shoes from order {{2}}? A quick rating helps other buyers. It takes 30 seconds.",
+  },
   "login-code": {
     name: "ksa_login_code", language: "en", category: "AUTHENTICATION",
     body: ["code"], urlSuffix: "code",

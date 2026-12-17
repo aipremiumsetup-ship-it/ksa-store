@@ -23,7 +23,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const awb = String(b.awb ?? "")
     const seen: string[] = o.metadata?.tracking_seen ?? []
     if (seen.includes(status)) return
-    await setOrderMetadata(req.scope, o, { tracking_status: status, tracking_seen: [...seen, status], awb })
+    await setOrderMetadata(req.scope, o, { tracking_status: status, tracking_seen: [...seen, status], awb, ...(status === "DELIVERED" ? { delivered_at: new Date().toISOString() } : {}) })
     if (status === "PICKED UP" || status === "SHIPPED" || status === "IN TRANSIT") {
       if (!seen.some((s) => ["PICKED UP", "SHIPPED", "IN TRANSIT"].includes(s)))
         await whatsapp(req.scope, o, "order-shipped", { courier: b.courier_name ?? "our courier", awb })

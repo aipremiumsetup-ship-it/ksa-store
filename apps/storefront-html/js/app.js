@@ -285,7 +285,15 @@ const trustStrip = () => `<div class="trust">
   <div>${icon.truck}<div class="label">Free shipping</div><div class="small">Above ₹ 999</div></div>
   <div>${icon.swap}<div class="label">Size exchange</div><div class="small">Free, within 7 days</div></div>
   <div>${icon.cash}<div class="label">Cash on delivery</div><div class="small">On most pincodes</div></div>
-  <div>${icon.shield}<div class="label">Genuine product</div><div class="small">With GST invoice</div></div></div>`;
+  <div>${icon.shield}<div class="label">${esc(S.partnerBrand)} partner</div><div class="small">Genuine stock, GST invoice</div></div></div>
+  <p class="trust-note small muted">${esc(S.legalName)} · GST-registered (${esc(S.gstin.replace(/^GSTIN\s*/, ""))}) · MSME · supplying institutions and dealers since 2025</p>`;
+/* Reviews: only verified buyers (via the WhatsApp link after delivery), approved in admin. Never invented. */
+const starRow = (n, size = "") => `<span class="stars ${size}" aria-label="${n} out of 5">${"★".repeat(Math.round(n))}<span class="off">${"★".repeat(5 - Math.round(n))}</span></span>`;
+const reviewCard = r => `<article class="review"><div>${starRow(r.rating)}</div>${r.body ? `<p>${esc(r.body)}</p>` : ""}
+  <div class="small muted">${esc(r.name)}${r.city ? `, ${esc(r.city)}` : ""} · <span class="ok">Verified buyer</span>${r.variant ? ` · ${esc(r.variant)}` : ""}${r.product ? ` · ${esc(r.product)}` : ""}</div></article>`;
+const amazonLine = () => S.amazon && S.amazon.rating
+  ? `<div class="amazon-rating">${starRow(S.amazon.rating, "big")}<div><strong>${esc(String(S.amazon.rating))} out of 5 on Amazon</strong><div class="small muted">${esc(String(S.amazon.count))} ratings for these Lee Cooper articles, sold by us on Amazon${S.amazon.url ? ` · <a class="link" href="${esc(S.amazon.url)}" target="_blank" rel="noopener">See them on Amazon</a>` : ""}</div></div></div>`
+  : (LIVE ? "" : `<p class="ph-note">Your real Amazon rating and review count go here, with a link to the listing. Send them over and they'll show; nothing is estimated.</p>`);
 const SIZE_ROWS = [["39", "5", "6", "23.7"], ["40", "6", "7", "24.5"], ["41", "7", "8", "25.4"], ["42", "8", "9", "26.2"], ["43", "9", "10", "27.1"], ["44", "10", "11", "27.9"], ["45", "11", "12", "28.8"]];
 const W_ROWS = [["3", "36", "5", "22.5"], ["4", "37", "6", "23.3"], ["5", "38", "7", "24.1"], ["6", "39", "8", "25.0"], ["7", "40", "9", "25.8"], ["8", "41", "10", "26.6"]];
 const sizeTable = (rows, title) => `<h3 class="label" style="margin:1.5rem 0 .75rem">${title}</h3><div class="scroll"><table><thead><tr><th>EU</th><th>UK / India</th><th>US</th><th>Foot length (cm)</th></tr></thead>
@@ -346,11 +354,11 @@ views.home = () => {
 
   <section class="wrap">${trustStrip()}</section>
 
-  <section class="section"><div class="wrap">${secHead("Reviews", "What customers say")}
-    <div class="reviews-empty"><div class="stars">★★★★★</div><p style="margin:1rem 0 .5rem">Verified reviews from real orders will show here.</p>
-    <p class="ph-note">No reviews are shown until customers post them. Collected by a WhatsApp “How was the fit?” message after delivery.</p></div></div></section>`;
+  <section class="section"><div class="wrap">${secHead("Reviews", "From real buyers")}
+    <div class="reviews-home">${amazonLine()}<div id="home-reviews"><div class="reviews-empty"><p>Reviews from verified buyers on this site will appear here. Every buyer gets a WhatsApp link to rate their pair a few days after delivery.</p></div></div></div></div></section>`;
 };
 views.home.after = () => {
+  if (LIVE) LIVE.reviews().then(r => { if (r.count && $("#home-reviews")) $("#home-reviews").innerHTML = `<div class="reviews">${r.reviews.map(reviewCard).join("")}</div>`; }).catch(() => {});
   const sl = $("#slides"), dots = $$(".hero-dots button"), n = dots.length;
   const go = i => sl.scrollTo({ left: ((i + n) % n) * sl.clientWidth, behavior: "smooth" });
   const cur = () => Math.round(sl.scrollLeft / sl.clientWidth);
@@ -455,12 +463,17 @@ views.product = id => {
       <dt>Sold by</dt><dd>${esc(S.legalName)}, ${esc(S.gstin)}</dd><dt>Customer care</dt><dd>${esc(S.email)}, ${esc(S.phone)}</dd></dl></div></details>
     <details><summary class="label">Shipping, exchange and returns</summary><div class="body"><p>Dispatched in 1 to 2 working days. Free size exchange within 7 days of delivery if unworn and in the original box. <a class="link" href="#policy-returns">Read the policy</a></p></div></details>
     <details><summary class="label">Care</summary><div class="body"><p>${isSock ? "Machine wash cold, inside out. Do not tumble dry." : "Wipe with a dry cloth, use a shoe tree, and let them rest a day between wears. Condition leather every few weeks."}</p></div></details>
-    <details><summary class="label">Reviews</summary><div class="body"><p class="muted">No reviews yet. Bought this? You'll get a WhatsApp link to review after delivery.</p></div></details></div>
+    <details id="pdp-reviews"><summary class="label">Reviews</summary><div class="body"><p class="muted">No reviews yet. Bought this? You'll get a WhatsApp link to review after delivery.</p></div></details></div>
   </div></div>
   <section class="section" style="padding-top:0">${secHead("", "You may also like")}<div class="grid">${related.map(card).join("")}</div></section></div>
   <div class="sticky-buy"><div><div class="small" style="color:var(--navy)">${esc(p.title)}</div><div class="price" style="margin:0">${inr(p.price)}</div></div><button class="btn btn-primary" id="add2" ${cIn ? "" : "disabled"}>Add to bag</button></div>`;
 };
 views.product.after = id => {
+  if (LIVE) LIVE.reviews(id).then(r => {
+    const el = $("#pdp-reviews"); if (!el || !r.count) return;
+    el.querySelector("summary").innerHTML = `Reviews <span class="muted">(${r.count})</span>`;
+    el.querySelector(".body").innerHTML = `<div class="review-avg">${starRow(r.average)} <strong>${r.average} out of 5</strong> <span class="small muted">from ${r.count} verified buyer${r.count > 1 ? "s" : ""}</span></div>${r.reviews.map(reviewCard).join("")}`;
+  }).catch(() => {});
   const p = byId(id), sel = pdpSel[id];
   $$("[data-colour]").forEach(a => a.onclick = e => { e.preventDefault(); sel.colour = a.dataset.colour; sel.img = 0; if (sel.size && !qtyOf(p, sel.colour, sel.size)) sel.size = null; route(); });
   $$("[data-img]").forEach(b => b.onclick = () => { sel.img = +b.dataset.img; route(); });
@@ -604,6 +617,35 @@ views.order = no => {
 views.order.after = no => {
   const b = $("#cod-confirm"); if (!b) return;
   b.onclick = () => { const all = store.get("ksa_orders_v1", []), o = all.find(x => x.no.toLowerCase() === no); o.status = "cod_confirmed"; store.set("ksa_orders_v1", all); toast("COD order confirmed. It will ship within 1 to 2 working days."); };
+};
+
+/* Review page: opened from the WhatsApp link (#review-KSA12-<token>). Only that order's buyer can post. */
+views.review = ref => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Review your order"]])}<div class="page-title"><h1>How are your shoes?</h1><p>Your rating shows on the product page with a "Verified buyer" tag. We publish every honest review, good or bad.</p></div><div id="rv" class="panel" style="max-width:640px;margin:0 auto var(--section-y)"><p class="muted">Loading your order…</p></div></div>`;
+views.review.after = async ref => {
+  const m = ref.match(/^(ksa\d+)-([a-f0-9]+)$/i), box = $("#rv");
+  let order;
+  try {
+    if (!m) throw 0;
+    order = LIVE ? await LIVE.reviewOrder(m[1].toUpperCase(), m[2])
+      : { no: m[1].toUpperCase(), name: "", city: "", items: [{ product_id: "demo", title: byId("1473").title, variant: "Black / EU 41", reviewed: false }] };
+  } catch { box.innerHTML = `<p>This review link isn't valid, or the order hasn't been delivered yet. Questions? <a class="link" href="#contact">Contact us</a>.</p>`; return; }
+  const open = order.items.filter(i => !i.reviewed);
+  if (!open.length) { box.innerHTML = `<p>Thanks, you've already reviewed everything in order ${esc(order.no)}.</p>`; return; }
+  box.innerHTML = `<form id="rv-f" novalidate><div class="label" style="margin-bottom:1rem">Order ${esc(order.no)}</div>
+    ${open.map((i, k) => `<fieldset class="rv-item" data-pid="${esc(i.product_id)}"><legend><strong>${esc(i.title)}</strong> <span class="small muted">${esc(i.variant || "")}</span></legend>
+      <div class="star-pick" role="radiogroup" aria-label="Rating">${[5, 4, 3, 2, 1].map(n => `<label><input type="radio" name="r${k}" value="${n}"><span aria-hidden="true">★</span><span class="sr">${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}</div>
+      <div class="field"><label for="b${k}">What did you think? (optional)</label><textarea id="b${k}" rows="3" maxlength="1000" placeholder="Fit, comfort, how it looks after a few days of wear"></textarea></div></fieldset>`).join("")}
+    <div class="form-grid"><div class="field"><label for="rv-n">Name shown</label><input type="text" id="rv-n" maxlength="40" value="${esc(order.name)}"></div><div class="field"><label for="rv-c">City</label><input type="text" id="rv-c" maxlength="40" value="${esc(order.city)}"></div></div>
+    <button class="btn btn-primary btn-block" style="margin-top:1.25rem">Post review</button><p class="small err" id="rv-err" style="margin-top:.75rem"></p></form>`;
+  $("#rv-f").onsubmit = async e => {
+    e.preventDefault();
+    const list = $$(".rv-item").map((f, k) => ({ product_id: f.dataset.pid, rating: +(f.querySelector("input:checked")?.value || 0), body: $("#b" + k).value, name: $("#rv-n").value, city: $("#rv-c").value })).filter(r => r.rating);
+    if (!list.length) { $("#rv-err").textContent = "Tap the stars to rate at least one item."; return; }
+    try {
+      if (LIVE) await LIVE.submitReviews(order.no, m[2], list);
+      box.innerHTML = `<p><strong>Thank you.</strong> Your review will appear on the product page shortly, marked "Verified buyer".${LIVE ? "" : ' <span class="ph-note">Preview: not saved.</span>'}</p><a class="btn btn-ghost" href="#shop" style="margin-top:1rem">Back to the store</a>`;
+    } catch (err) { $("#rv-err").textContent = err.message || "Couldn't save your review. Please try again."; }
+  };
 };
 
 /* Tracking */
@@ -767,11 +809,12 @@ let lastKey = "";
 function route() {
   const h = (location.hash || "#home").slice(1) || "home";
   let html, after, key = h;
-  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w]+)$|^policy-(\w+)$/);
+  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w]+)$|^policy-(\w+)$|^review-([\w-]+)$/);
   if (m?.[1]) { const k = m[2] || "shop"; if (key !== lastKey) filt = { size: [], colour: [], price: [], cat: [], instock: true, sort: "featured" }; html = shopView(k); after = () => shopAfter(k); }
   else if (m?.[3]) { html = views.product(m[3]); after = () => byId(m[3]) && views.product.after(m[3]); }
   else if (m?.[4]) { html = views.order(m[4]); after = () => views.order.after(m[4]); }
   else if (m?.[5]) html = views.policy(m[5]);
+  else if (m?.[6]) { html = views.review(m[6]); after = () => views.review.after(m[6]); }
   else if (views[h]) { html = views[h](); after = views[h].after; }
   else html = views.notfound();
   $("#view").innerHTML = html;

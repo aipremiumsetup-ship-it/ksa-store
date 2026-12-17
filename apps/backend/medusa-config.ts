@@ -34,6 +34,7 @@ module.exports = defineConfig({
   modules: [
     ...redisModules,
     { resolve: './src/modules/gst-invoice' },
+    { resolve: './src/modules/product-review' },
     {
       resolve: '@medusajs/medusa/payment',
       options: {

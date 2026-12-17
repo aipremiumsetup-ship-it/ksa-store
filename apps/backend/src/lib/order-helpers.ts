@@ -4,7 +4,7 @@ import { GST_INVOICE_MODULE } from "../modules/gst-invoice"
 
 export const ORDER_FIELDS = [
   "id", "display_id", "customer_id", "email", "total", "shipping_total", "metadata", "created_at", "status",
-  "items.*", "items.product.categories.handle",
+  "items.*", "items.product.categories.handle", "items.product.metadata",
   "shipping_address.*",
   "payment_collections.payment_sessions.provider_id",
   "fulfillments.*", "fulfillments.labels.*",
@@ -25,10 +25,10 @@ export const isCod = (o: any) =>
     (pc.payment_sessions ?? []).some((s: any) => String(s.provider_id).startsWith("pp_system_default")))
 
 /** Sends a WhatsApp template unless the buyer turned off order updates at checkout. */
-export async function whatsapp(container: MedusaContainer, o: any, template: string, data: Record<string, unknown>) {
+export async function whatsapp(container: MedusaContainer, o: any, template: string, data: Record<string, unknown>): Promise<"sent" | "skipped" | "failed"> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const to = phoneOf(o)
-  if (!to || o.metadata?.wa_updates === false) return
+  if (!to || o.metadata?.wa_updates === false) return "skipped"
   try {
     const notifications = container.resolve(Modules.NOTIFICATION)
     await notifications.createNotifications({
@@ -37,8 +37,10 @@ export async function whatsapp(container: MedusaContainer, o: any, template: str
       resource_id: o.id, resource_type: "order",
       idempotency_key: `${template}:${o.id}:${data.awb ?? ""}`,
     })
+    return "sent"
   } catch (e: any) {
     logger.error(`WhatsApp ${template} for ${o.id} failed: ${e.message}`)
+    return "failed"
   }
 }
 

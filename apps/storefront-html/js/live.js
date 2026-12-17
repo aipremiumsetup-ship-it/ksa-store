@@ -10,6 +10,7 @@ window.KSA_LIVE = (() => {
   const CODE = { Black: "BLK", Tan: "TAN", Brown: "BRN", Jacobin: "JAC" };
   const skuOf = (id, colour, size) => `LC-${id}-${CODE[colour]}-${size}`;
   const variantBySku = {};
+  const productIdByArticle = {};
   let region = null;
 
   async function call(path, body, method) {
@@ -35,7 +36,7 @@ window.KSA_LIVE = (() => {
     for (const prod of products) {
       const id = prod.metadata?.article; const p = window.PRODUCTS.find(x => x.id === id);
       if (!p) continue;
-      live.add(id); p.stock = {};
+      live.add(id); p.stock = {}; productIdByArticle[id] = prod.id;
       for (const v of prod.variants) {
         variantBySku[v.sku] = v.id;
         const [, , code, size] = v.sku.split("-");
@@ -133,5 +134,17 @@ window.KSA_LIVE = (() => {
     } catch { return { ok: false }; }
   }
 
-  return { refreshCatalog, checkPincode, applyCoupon, placeOrder, track };
+  /* Verified-buyer reviews (approved in admin). article = catalog id, or empty for the latest across the store. */
+  async function reviews(article) {
+    const pid = article ? productIdByArticle[article] : "";
+    if (article && !pid) return { count: 0, reviews: [] };
+    const r = await call(`/store/reviews?limit=${article ? 20 : 6}${pid ? `&product_id=${pid}` : ""}`);
+    const titleOf = id => window.PRODUCTS.find(p => productIdByArticle[p.id] === id)?.title;
+    r.reviews.forEach(x => { if (!article) x.product = titleOf(x.product_id); });
+    return r;
+  }
+  const reviewOrder = (no, t) => call(`/store/review-order?no=${encodeURIComponent(no)}&t=${encodeURIComponent(t)}`);
+  const submitReviews = (no, t, list) => call("/store/reviews", { no, t, reviews: list });
+
+  return { refreshCatalog, checkPincode, applyCoupon, placeOrder, track, reviews, reviewOrder, submitReviews };
 })();
