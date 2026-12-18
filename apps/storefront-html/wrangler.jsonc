@@ -1,0 +1,9 @@
+// Cloudflare Workers static-site config for the storefront (free plan).
+// Cloudflare builds from this folder: Path = apps/storefront-html, Deploy command = npx wrangler deploy.
+{
+  "name": "ksa-store",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
