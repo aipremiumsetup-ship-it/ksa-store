@@ -14,6 +14,24 @@ const redisModules = REDIS_URL
     ]
   : []
 
+// WhatsApp loads only once its keys are set in the host's Variables, so the server can go live
+// before the WhatsApp number is connected. Razorpay always loads (its region link needs it) and
+// refuses online payments until its keys are set.
+const whatsappProvider =
+  process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_ACCESS_TOKEN
+    ? [
+        {
+          resolve: './src/modules/whatsapp',
+          id: 'whatsapp',
+          options: {
+            channels: ['whatsapp'],
+            phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
+            accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
+          },
+        },
+      ]
+    : []
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -78,15 +96,7 @@ module.exports = defineConfig({
       options: {
         providers: [
           { resolve: '@medusajs/medusa/notification-local', id: 'local', options: { channels: ['feed'] } },
-          {
-            resolve: './src/modules/whatsapp',
-            id: 'whatsapp',
-            options: {
-              channels: ['whatsapp'],
-              phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
-              accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
-            },
-          },
+          ...whatsappProvider,
         ],
       },
     },

@@ -11,6 +11,11 @@ import { ARTICLES } from "../lib/catalog-data"
 export default async function catalogue2026Update({ container }: { container: MedusaContainer }) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const a = ARTICLES.find((x) => x.id === "3092")!
+  const { data: products } = await query.graph({
+    entity: "product", fields: ["id"], filters: { handle: ["lee-cooper-3092-formal-shoe", a.handle] },
+  })
+  // Fresh database: nothing to update, and the initial seed creates Loafers itself.
+  if (!products.length) return
   let { data: cats } = await query.graph({ entity: "product_category", fields: ["id", "handle"], filters: { handle: "loafers" } })
   if (!cats.length) {
     const { result } = await createProductCategoriesWorkflow(container).run({
@@ -18,10 +23,6 @@ export default async function catalogue2026Update({ container }: { container: Me
     })
     cats = result as any
   }
-  const { data: products } = await query.graph({
-    entity: "product", fields: ["id"], filters: { handle: ["lee-cooper-3092-formal-shoe", a.handle] },
-  })
-  if (!products.length) return
   const imgBase = `${process.env.STOREFRONT_URL ?? "https://ksa-enterprises.com"}/img/p`
   await updateProductsWorkflow(container).run({
     input: {

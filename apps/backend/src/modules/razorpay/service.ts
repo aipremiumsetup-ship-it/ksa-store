@@ -43,23 +43,26 @@ const fromPaise = (paise: number) => paise / 100
 class RazorpayProviderService extends AbstractPaymentProvider<Options> {
   static identifier = "razorpay"
 
-  protected client_: Razorpay
   protected options_: Options
   protected logger_: Logger
 
-  static validateOptions(options: Record<string, unknown>) {
-    for (const k of ["keyId", "keySecret", "webhookSecret"]) {
-      if (!options[k]) {
-        throw new MedusaError(MedusaError.Types.INVALID_DATA, `Razorpay option "${k}" is required`)
+  // Keys may be missing on a fresh server (COD still works); online payment is refused until they are set.
+  static validateOptions(_options: Record<string, unknown>) {}
+
+  private rzp_?: Razorpay
+  protected get client_(): Razorpay {
+    for (const k of ["keyId", "keySecret", "webhookSecret"] as const) {
+      if (!this.options_[k]) {
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `Online payment is not set up yet (Razorpay ${k} missing)`)
       }
     }
+    return (this.rzp_ ??= new Razorpay({ key_id: this.options_.keyId, key_secret: this.options_.keySecret }))
   }
 
   constructor(container: { logger: Logger }, options: Options) {
     super(container, options)
     this.options_ = { autoCapture: true, ...options }
     this.logger_ = container.logger
-    this.client_ = new Razorpay({ key_id: options.keyId, key_secret: options.keySecret })
   }
 
   private mapPaymentStatus(status?: string): PaymentSessionStatus {

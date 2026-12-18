@@ -29,6 +29,11 @@ export async function whatsapp(container: MedusaContainer, o: any, template: str
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const to = phoneOf(o)
   if (!to || o.metadata?.wa_updates === false) return "skipped"
+  if (!process.env.WHATSAPP_ACCESS_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) {
+    // WhatsApp not connected yet: report "failed" so jobs retry once it is set up.
+    logger.warn(`WhatsApp not configured; ${template} for ${o.id} not sent`)
+    return "failed"
+  }
   try {
     const notifications = container.resolve(Modules.NOTIFICATION)
     await notifications.createNotifications({
