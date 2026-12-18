@@ -4,6 +4,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { getOrder, issueInvoice, setOrderMetadata, whatsapp, etaText } from "../../../lib/order-helpers"
 
+import { sendSupportPointer } from "../../../lib/whatsapp-text"
 /** GET: Meta webhook verification handshake. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const q = req.query as Record<string, string>
@@ -23,7 +24,8 @@ const validSignature = (req: MedusaRequest) => {
 
 /**
  * POST: incoming messages. Handles COD Confirm / Cancel buttons, the size-exchange
- * button after delivery, and STOP (marketing opt-out, DPDP + Meta policy).
+ * button after delivery, and STOP (marketing opt-out, DPDP + Meta policy). Any other
+ * message gets a once-a-day pointer to the support number (STORE_PHONE).
  * Always answers 200 quickly so Meta doesn't retry.
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -57,6 +59,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         const customers = req.scope.resolve(Modules.CUSTOMER)
         const list = await customers.listCustomers({ phone: [String(m.from).slice(-10), `+${m.from}`] } as any)
         for (const c of list) await customers.updateCustomers(c.id, { metadata: { ...(c.metadata ?? {}), wa_marketing: false, wa_marketing_changed_at: new Date().toISOString() } })
+      } else if (m.type === "text" || m.type === "image" || m.type === "audio" || m.type === "document") {
+        // Chat goes to the support number on the WhatsApp Business app, not this updates-only number.
+        await sendSupportPointer(String(m.from))
       }
     } catch (e: any) {
       logger.error(`WhatsApp webhook handling failed: ${e.message}`)
