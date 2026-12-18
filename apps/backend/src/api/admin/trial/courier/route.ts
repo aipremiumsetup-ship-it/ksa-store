@@ -18,7 +18,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const o = await getOrder(req.scope, { id: order_id })
   if (!o) return res.status(404).json({ message: "Order not found" })
   if (o.status === "canceled") return res.status(400).json({ message: "Order is cancelled" })
-  const awb = o.metadata?.awb || `TRIAL${o.display_id}`
+  const awb = o.metadata?.awb || `TRIAL${100000 + Number(o.display_id)}`
   const applied = await applyCourierStatus(req.scope, o, status, awb, "Trial courier")
   res.json({ applied, status, review_link: status === "DELIVERED" ? `${process.env.STOREFRONT_URL ?? ""}/#review-${orderNo(o).toLowerCase()}-${reviewToken(o.id)}` : undefined })
 }

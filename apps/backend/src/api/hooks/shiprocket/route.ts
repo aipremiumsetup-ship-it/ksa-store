@@ -1,3 +1,4 @@
+import { ORDER_BASE } from "../../../lib/order-no"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { getOrder } from "../../../lib/order-helpers"
@@ -15,8 +16,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
   const b: any = req.body
   try {
-    // We create Shiprocket orders as "<display_id>-<fulfillment suffix>"
-    const displayId = Number(String(b.order_id ?? "").split("-")[0])
+    // We create Shiprocket orders as "<order no>-<fulfillment suffix>", e.g. KSA-100012-261218-ab12cd
+    // (older ones: "<display_id>-<suffix>")
+    const sid = String(b.order_id ?? "").toUpperCase()
+    const nm = sid.match(/^KSA-(\d{6,7})-/)
+    const displayId = nm ? Number(nm[1]) - ORDER_BASE : Number(sid.split("-")[0])
     if (!displayId) return
     const o = await getOrder(req.scope, { display_id: displayId })
     if (!o) return

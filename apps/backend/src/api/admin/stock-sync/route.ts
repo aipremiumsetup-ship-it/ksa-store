@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { kindOf, syncStockFromFile } from "../../../lib/stock-sync"
+import { kindOf, lastSync, rememberSync, syncStockFromFile } from "../../../lib/stock-sync"
 
 /**
  * POST /admin/stock-sync (admin login required)
@@ -13,5 +13,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     dryRun: !!b.dry_run,
     force: !!b.force,
   })
+  if (!b.dry_run) rememberSync(out)
   res.status(out.ok ? 200 : 409).json(out)
+}
+
+/** GET /admin/stock-sync -> the last sync: website orders waiting to be marked in the sheet, etc. */
+export async function GET(_req: MedusaRequest, res: MedusaResponse) {
+  res.json({ configured: !!process.env.STOCK_SHEET_URL, last: lastSync })
 }

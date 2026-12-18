@@ -1,21 +1,21 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { getOrder, isCod, orderNo } from "../../../lib/order-helpers"
+import { getOrder, isCod, orderNo, orderNoMatches, parseOrderNo } from "../../../lib/order-helpers"
 
 const digits = (s: unknown) => String(s ?? "").replace(/\D/g, "").slice(-10)
 
 /**
- * GET /store/order-status?no=KSA12&phone=9876543210
+ * GET /store/order-status?no=KSA-100012-261218&phone=9876543210
  * Guest order tracking: the order number and the delivery mobile must both match.
  * Returns only what the tracking page shows; no address or email.
  */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const no = String(req.query.no ?? "").trim().toUpperCase()
+  const no = String(req.query.no ?? "")
   const phone = digits(req.query.phone)
-  const displayId = Number(no.replace(/^KSA/, ""))
+  const parsed = parseOrderNo(no)
   const notFound = () => res.status(404).json({ message: "Order not found" })
-  if (!displayId || phone.length !== 10) return notFound()
-  const o = await getOrder(req.scope, { display_id: displayId })
-  if (!o || digits(o.shipping_address?.phone) !== phone) return notFound()
+  if (!parsed || phone.length !== 10) return notFound()
+  const o = await getOrder(req.scope, { display_id: parsed.displayId })
+  if (!o || !orderNoMatches(o, no) || digits(o.shipping_address?.phone) !== phone) return notFound()
 
   const m = o.metadata ?? {}
   const t = String(m.tracking_status ?? "").toUpperCase()

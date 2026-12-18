@@ -122,7 +122,7 @@ window.KSA_LIVE = (() => {
     const done = await call(`/store/carts/${cart.id}/complete`, {});
     if (done.type !== "order") throw new Error(done.error?.message || "We couldn't place the order. You haven't been charged twice; please contact us.");
     const o = done.order;
-    return { ...p, no: "KSA" + o.display_id, orderId: o.id, placedAt: Date.parse(o.created_at) || Date.now(),
+    return { ...p, no: window.orderNoOf(o.display_id, o.created_at || Date.now()), orderId: o.id, placedAt: Date.parse(o.created_at) || Date.now(),
       totals: { ...p.totals, total: Number(o.total) }, status: p.payment === "cod" ? "awaiting_cod_confirmation" : "paid" };
   }
 

@@ -81,8 +81,8 @@ const api = {
      COD: order created as pending; WhatsApp "Confirm order" utility template sent; auto-cancel at 24 h. */
   async placeOrder(payload) {
     if (LIVE) { const o = await LIVE.placeOrder(payload); const all = store.get("ksa_orders_v1", []); all.unshift(o); store.set("ksa_orders_v1", all); return o; }
-    const n = store.get("ksa_order_seq", 10000) + 1; store.set("ksa_order_seq", n);
-    const order = { ...payload, no: "KSA" + n, placedAt: Date.now(), status: payload.payment === "cod" ? "awaiting_cod_confirmation" : "paid" };
+    const n = store.get("ksa_order_seq", 0) + 1; store.set("ksa_order_seq", n);
+    const order = { ...payload, no: orderNoOf(n, Date.now()), placedAt: Date.now(), status: payload.payment === "cod" ? "awaiting_cod_confirmation" : "paid" };
     const all = store.get("ksa_orders_v1", []); all.unshift(order); store.set("ksa_orders_v1", all);
     return order;
   },
@@ -617,10 +617,17 @@ views.order.after = no => {
   b.onclick = () => { const all = store.get("ksa_orders_v1", []), o = all.find(x => x.no.toLowerCase() === no); o.status = "cod_confirmed"; store.set("ksa_orders_v1", all); toast("COD order confirmed. It will ship within 1 to 2 working days."); };
 };
 
-/* Review page: opened from the WhatsApp link (#review-KSA12-<token>). Only that order's buyer can post. */
+/* Order numbers: KSA-<display id + 100000>-<YYMMDD, India time>, same as the backend (lib/order-no.ts). */
+function orderNoOf(displayId, createdAt) {
+  const d = new Date(new Date(createdAt).getTime() + 330 * 60000).toISOString().slice(2, 10).replace(/-/g, "");
+  return `KSA-${100000 + Number(displayId)}-${d}`;
+}
+window.orderNoOf = orderNoOf;
+
+/* Review page: opened from the WhatsApp link (#review-KSA-100012-261218-<token>). Only that order's buyer can post. */
 views.review = ref => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Review your order"]])}<div class="page-title"><h1>How are your shoes?</h1><p>Your rating shows on the product page with a "Verified buyer" tag. We publish every honest review, good or bad.</p></div><div id="rv" class="panel" style="max-width:640px;margin:0 auto var(--section-y)"><p class="muted">Loading your order…</p></div></div>`;
 views.review.after = async ref => {
-  const m = ref.match(/^(ksa\d+)-([a-f0-9]+)$/i), box = $("#rv");
+  const m = ref.match(/^(ksa-\d{6,7}-\d{6}|ksa\d+)-([a-f0-9]+)$/i), box = $("#rv");
   let order;
   try {
     if (!m) throw 0;
@@ -650,7 +657,7 @@ views.review.after = async ref => {
 const STAGES = [["Order placed", "We've received your order."], ["Packed", "Your pair is boxed and labelled."], ["Shipped", "Handed to the courier. AWB shared on WhatsApp."], ["Out for delivery", "Arriving today."], ["Delivered", "Enjoy. Fit not right? Exchange within 7 days."]];
 views.track = (no) => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Track order"]])}<div class="page-title"><h1>Track your order</h1><p>No login needed. Use the order number from your WhatsApp or email.</p></div>
   <form id="tr" class="panel" novalidate style="max-width:560px;margin:0 auto"><div class="form-grid">
-    <div class="field"><label for="t-no">Order number</label><input id="t-no" type="text" placeholder="KSA10001" value="${esc(no || store.get("ksa_orders_v1", [])[0]?.no || "")}"></div>
+    <div class="field"><label for="t-no">Order number</label><input id="t-no" type="text" placeholder="KSA-100012-261218" value="${esc(no || store.get("ksa_orders_v1", [])[0]?.no || "")}"></div>
     <div class="field"><label for="t-ph">Mobile number</label><input id="t-ph" type="tel" maxlength="10" inputmode="numeric" value="${esc(store.get("ksa_orders_v1", [])[0]?.phone || "")}"></div></div>
     <button class="btn btn-primary btn-block" style="margin-top:1.25rem">Track</button><p class="small err" id="t-err" style="margin-top:.75rem"></p></form>
   <div id="t-out" style="max-width:560px;margin:2rem auto var(--section-y)"></div></div>`;
@@ -807,7 +814,7 @@ let lastKey = "";
 function route() {
   const h = (location.hash || "#home").slice(1) || "home";
   let html, after, key = h;
-  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w]+)$|^policy-(\w+)$|^review-([\w-]+)$|^track-(ksa\d+)$/i);
+  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w-]+)$|^policy-(\w+)$|^review-([\w-]+)$|^track-(ksa-?\d+(?:-\d{6})?)$/i);
   if (m?.[1]) { const k = m[2] || "shop"; if (key !== lastKey) filt = { size: [], colour: [], price: [], cat: [], instock: true, sort: "featured" }; html = shopView(k); after = () => shopAfter(k); }
   else if (m?.[3]) { html = views.product(m[3]); after = () => byId(m[3]) && views.product.after(m[3]); }
   else if (m?.[4]) { html = views.order(m[4]); after = () => views.order.after(m[4]); }

@@ -1,3 +1,4 @@
+import { orderNo } from "../../lib/order-no"
 import { MedusaService } from "@medusajs/framework/utils"
 import GstInvoice from "./models/gst-invoice"
 import { computeGst, withShippingLine, financialYear, HSN_BY_CATEGORY, stateCode } from "../../lib/gst"
@@ -44,7 +45,7 @@ class GstInvoiceModuleService extends MedusaService({ GstInvoice }) {
       order_id: order.id, kind, fy, seq, number,
       data: {
         date: new Date().toLocaleDateString("en-IN"),
-        order_no: order.display_id ? `KSA${order.display_id}` : order.id,
+        order_no: orderNo(order),
         seller: SELLER,
         buyer: {
           name: [a.first_name, a.last_name].filter(Boolean).join(" "),

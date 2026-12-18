@@ -1,3 +1,4 @@
+import { orderNo } from "../../lib/order-no"
 import { AbstractFulfillmentProviderService, MedusaError } from "@medusajs/framework/utils"
 import type {
   CalculatedShippingOptionPrice, CalculateShippingOptionPriceDTO, CreateFulfillmentResult,
@@ -109,11 +110,11 @@ class ShiprocketFulfillmentService extends AbstractFulfillmentProviderService {
     })
     const subTotal = orderItems.reduce((s, i) => s + i.selling_price * i.units, 0)
     if (!this.live()) {
-      this.logger_.info(`[shiprocket dry-run] would create ${isCod ? "COD" : "Prepaid"} shipment for order ${o.display_id}, ₹${subTotal}`)
+      this.logger_.info(`[shiprocket dry-run] would create ${isCod ? "COD" : "Prepaid"} shipment for order ${orderNo(o)}, ₹${subTotal}`)
       return { data: { dry_run: true, payment_method: isCod ? "COD" : "Prepaid" }, labels: [] }
     }
     const created: any = await this.client_.createAdhocOrder({
-      order_id: `${o.display_id ?? o.id}-${String(fulfillment.id ?? "").slice(-6)}`,
+      order_id: `${orderNo(o)}-${String(fulfillment.id ?? "").slice(-6)}`,
       order_date: new Date().toISOString().slice(0, 16).replace("T", " "),
       pickup_location: this.options_.pickupLocation,
       billing_customer_name: a.first_name ?? "",

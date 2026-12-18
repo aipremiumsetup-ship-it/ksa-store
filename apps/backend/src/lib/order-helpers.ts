@@ -16,7 +16,8 @@ export async function getOrder(container: MedusaContainer, filters: Record<strin
   return data[0] as any
 }
 
-export const orderNo = (o: any) => `KSA${o.display_id}`
+import { orderNo } from "./order-no"
+export { orderNo, parseOrderNo, orderNoMatches } from "./order-no"
 export const firstName = (o: any) => o.shipping_address?.first_name || "there"
 export const phoneOf = (o: any) => o.shipping_address?.phone || o.metadata?.phone
 export const isCod = (o: any) =>

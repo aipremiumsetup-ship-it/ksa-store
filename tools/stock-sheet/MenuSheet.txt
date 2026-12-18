@@ -1,0 +1,6 @@
+' Paste this into the "Menu" sheet's own code window (VBA editor: double-click "Menu" on the left).
+' It makes the panel react as soon as you type an ASIN / SKU or pick Article, Color, Size.
+Private Sub Worksheet_Change(ByVal Target As Range)
+    If Target.CountLarge > 1 Then Exit Sub
+    If Not Intersect(Target, Me.Range("C5:C8")) Is Nothing Then modStock.PanelChanged Target.Address(False, False)
+End Sub
