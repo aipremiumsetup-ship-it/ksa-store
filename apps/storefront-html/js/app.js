@@ -648,9 +648,9 @@ views.review.after = async ref => {
 
 /* Tracking */
 const STAGES = [["Order placed", "We've received your order."], ["Packed", "Your pair is boxed and labelled."], ["Shipped", "Handed to the courier. AWB shared on WhatsApp."], ["Out for delivery", "Arriving today."], ["Delivered", "Enjoy. Fit not right? Exchange within 7 days."]];
-views.track = () => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Track order"]])}<div class="page-title"><h1>Track your order</h1><p>No login needed. Use the order number from your WhatsApp or email.</p></div>
+views.track = (no) => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Track order"]])}<div class="page-title"><h1>Track your order</h1><p>No login needed. Use the order number from your WhatsApp or email.</p></div>
   <form id="tr" class="panel" novalidate style="max-width:560px;margin:0 auto"><div class="form-grid">
-    <div class="field"><label for="t-no">Order number</label><input id="t-no" type="text" placeholder="KSA10001" value="${esc(store.get("ksa_orders_v1", [])[0]?.no || "")}"></div>
+    <div class="field"><label for="t-no">Order number</label><input id="t-no" type="text" placeholder="KSA10001" value="${esc(no || store.get("ksa_orders_v1", [])[0]?.no || "")}"></div>
     <div class="field"><label for="t-ph">Mobile number</label><input id="t-ph" type="tel" maxlength="10" inputmode="numeric" value="${esc(store.get("ksa_orders_v1", [])[0]?.phone || "")}"></div></div>
     <button class="btn btn-primary btn-block" style="margin-top:1.25rem">Track</button><p class="small err" id="t-err" style="margin-top:.75rem"></p></form>
   <div id="t-out" style="max-width:560px;margin:2rem auto var(--section-y)"></div></div>`;
@@ -807,12 +807,13 @@ let lastKey = "";
 function route() {
   const h = (location.hash || "#home").slice(1) || "home";
   let html, after, key = h;
-  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w]+)$|^policy-(\w+)$|^review-([\w-]+)$/);
+  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w]+)$|^policy-(\w+)$|^review-([\w-]+)$|^track-(ksa\d+)$/i);
   if (m?.[1]) { const k = m[2] || "shop"; if (key !== lastKey) filt = { size: [], colour: [], price: [], cat: [], instock: true, sort: "featured" }; html = shopView(k); after = () => shopAfter(k); }
   else if (m?.[3]) { html = views.product(m[3]); after = () => byId(m[3]) && views.product.after(m[3]); }
   else if (m?.[4]) { html = views.order(m[4]); after = () => views.order.after(m[4]); }
   else if (m?.[5]) html = views.policy(m[5]);
   else if (m?.[6]) { html = views.review(m[6]); after = () => views.review.after(m[6]); }
+  else if (m?.[7]) { html = views.track(m[7].toUpperCase()); after = views.track.after; }
   else if (views[h]) { html = views[h](); after = views[h].after; }
   else html = views.notfound();
   $("#view").innerHTML = html;

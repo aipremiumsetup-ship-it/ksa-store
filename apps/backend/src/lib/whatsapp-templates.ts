@@ -14,7 +14,7 @@ export type TemplateDef = {
   body: string[]
   /** Quick-reply buttons: payload is built as `${prefix}:${data.order_id}`. */
   quickReplies?: string[]
-  /** URL button suffix key (template URL ends with {{1}}). */
+  /** URL button suffix key. Button URLs: tracking = <site>/t/{{1}} (order no), review = <site>/r/{{1}}. */
   urlSuffix?: string
   /** Suggested body text to submit to Meta (for reference). */
   sample: string
@@ -38,7 +38,7 @@ export const TEMPLATES: Record<string, TemplateDef> = {
   },
   "order-shipped": {
     name: "ksa_order_shipped", language: "en", category: "UTILITY",
-    body: ["name", "order_no", "courier", "awb"], urlSuffix: "awb",
+    body: ["name", "order_no", "courier", "awb"], urlSuffix: "order_no",
     sample: "Good news {{1}}! Order {{2}} has shipped with {{3}}, AWB {{4}}. Track it below. For help, WhatsApp us on +91 76782 32899.",
   },
   "out-for-delivery": {
