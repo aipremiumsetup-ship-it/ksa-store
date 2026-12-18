@@ -157,7 +157,8 @@ function setTone(t) {
 }
 function shell() {
   $("#shell-top").innerHTML = `
-  <div class="preview-bar">Preview build: nothing here charges money or ships.</div>
+  ${!LIVE ? `<div class="preview-bar">Preview build: nothing here charges money or ships.</div>`
+    : /\.workers\.dev$/.test(location.hostname) ? `<div class="preview-bar">Trial run: payments are in test mode and nothing ships.</div>` : ""}
   <div class="announce" role="region" aria-label="Offers"><button id="ann-prev" aria-label="Previous offer">‹</button><span id="ann-text">${ANN[0]}</span><button id="ann-next" aria-label="Next offer">›</button></div>
   <header class="site"><div class="wrap">
     <div class="hrow">
