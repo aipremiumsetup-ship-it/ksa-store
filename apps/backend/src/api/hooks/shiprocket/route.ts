@@ -6,7 +6,7 @@ import { getOrder, isCod, setOrderMetadata, whatsapp } from "../../../lib/order-
 /**
  * Shiprocket tracking webhook (Settings -> API -> Webhooks). Shiprocket sends the
  * token you set there in the `x-api-key` header. URL must not contain "shiprocket"
- * or "sr" per their rules, so map it at the proxy, e.g. /hooks/courier -> here.
+ * or "sr" per their rules, so register https://api.ksa-enterprises.com/hooks/courier (same handler).
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (req.headers["x-api-key"] !== process.env.SHIPROCKET_WEBHOOK_TOKEN) return res.sendStatus(401)
