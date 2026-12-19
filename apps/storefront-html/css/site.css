@@ -158,7 +158,8 @@ nav.main a:hover, nav.main a.on { border-color: var(--ink); }
 .quote blockquote { margin: 0 auto; max-width: 760px; font: 400 clamp(1.4rem, 1rem + 1.6vw, 2.2rem)/1.35 var(--font-text); position: relative; }
 .quote cite { display: block; margin-top: 1.5rem; font: 400 12px/1 var(--font-label); letter-spacing: 2px; text-transform: uppercase; font-style: normal; color: #cfcfcf; position: relative; }
 .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
-.features .img { aspect-ratio: 4/3; background: var(--ground); margin-bottom: 1.25rem; }
+.features .img { aspect-ratio: 4/3; background: var(--ground); margin-bottom: 1.25rem;  position: relative; overflow: hidden; }
+.features .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .features h3 { font: 500 13px/1.4 var(--font-label); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .5rem; }
 @media (max-width: 800px) { .features { grid-template-columns: 1fr; } }
 .trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }

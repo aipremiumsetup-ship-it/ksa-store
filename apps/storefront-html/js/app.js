@@ -313,6 +313,8 @@ views.home = () => {
   const slides = [
     { img: "img/banners/hero-studio-1473-tan.webp", eb: "The formal edit", h: "Made for the long day", p: "Lee Cooper lace-ups, slip-ons, boots and loafers, shipped from our Delhi fulfilment centre.", cta: ["#shop", "Shop the collection"] },
     { img: "img/banners/hero-lifestyle-1474-jacobin.webp", eb: "Laceless and sharp", h: "The 1474 slip-on", p: "Twin elastic gussets, a polished finish and four colours, from black to a deep wine Jacobin.", cta: ["#p-1474", "Discover the 1474"] },
+    { img: "img/banners/hero-studio-3092-black.webp", eb: "New in", h: "The 3092 driving loafer", p: "Soft leather, a hand-stitched moc toe and a grippy driving sole. Weekends, sorted.", cta: ["#p-3092", "Shop the 3092"] },
+    { img: "img/banners/hero-studio-9519-black.webp", eb: "Monsoon ready", h: "Lace-up ankle boots", p: "A deep-lugged sole and a padded collar for wet streets and long commutes.", cta: ["#p-9519", "Shop the 9519"] }
   ];
   return `
   <section class="hero bnr" aria-roledescription="carousel"><div class="slides" id="slides">${slides.map((s, i) => `
@@ -321,7 +323,7 @@ views.home = () => {
     <button class="hero-nav prev" id="h-prev" aria-label="Previous slide">${icon.left}</button><button class="hero-nav next" id="h-next" aria-label="Next slide">${icon.right}</button>
     <div class="hero-dots">${slides.map((_, i) => `<button data-s="${i}" aria-label="Go to slide ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("")}</div></section>
 
-  <section class="section"><div class="wrap">${secHead("The collection", "Lee Cooper leather shoes", "Five articles, fourteen colourways, EU sizes 39 to 45.")}
+  <section class="section"><div class="wrap">${secHead("The collection", "Lee Cooper leather shoes")}
     <div class="grid">${newIn.map(card).join("")}</div>
     <div class="center" style="margin-top:2.5rem"><a class="btn btn-ghost" href="#shop">Shop all</a></div></div></section>
 
@@ -345,9 +347,9 @@ views.home = () => {
     <h2>Outfit the whole team. Pay less per pair.</h2><p>Special pricing from 12 pairs, size-wise packing, your branding on the box and a GST invoice.</p><a class="btn btn-primary" href="#bulk-orders">Get a bulk quote</a></div></section>
 
   <section class="section"><div class="wrap">${secHead("Why buy here", "The KSA promise")}
-    <div class="features">${[["img/p/1473-black-3.webp", "Genuine stock", "Sourced through our distribution partnership, invoiced with GST, never grey-market."],
-      ["img/p/9519-brown-3.webp", "Checked before dispatch", "Every pair is opened, matched for size and colour, and re-boxed at our Delhi fulfilment centre."],
-      ["img/p/1474-tan-3.webp", "Size exchange, free", "Fit not right? One free exchange within 7 days, with pickup from your door."]]
+    <div class="features">${[["img/p/1473-black-2.webp", "Genuine stock", "Sourced through our distribution partnership, invoiced with GST, never grey-market."],
+      ["img/p/1473-tan-2.webp", "Checked before dispatch", "Every pair is opened, matched for size and colour, and re-boxed at our Delhi fulfilment centre."],
+      ["img/p/1474-black-2.webp", "Size exchange, free", "Fit not right? One free exchange within 7 days, with pickup from your door."]]
       .map(([src, h, t]) => `<div><div class="img"><img src="${src}" alt="" loading="lazy"></div><h3>${h}</h3><p class="small">${t}</p></div>`).join("")}</div></div></section>
 
   <section class="wrap">${trustStrip()}</section>
