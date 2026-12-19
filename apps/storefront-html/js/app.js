@@ -309,7 +309,8 @@ const sizeGuideHTML = () => `<h2 class="label" style="font-size:14px">Size guide
 const views = {};
 
 views.home = () => {
-  const newIn = P;
+  const HOME_ORDER = ["1473", "3092", "9519", "1474", "2157"];
+  const newIn = HOME_ORDER.map(id => P.find(p => p.id === id)).filter(Boolean);
   const slides = [
     { img: "img/banners/hero-studio-1473-tan.webp", eb: "The formal edit", h: "Made for the long day", p: "Lee Cooper lace-ups, slip-ons, boots and loafers, shipped from our Delhi fulfilment centre.", cta: ["#shop", "Shop the collection"] },
     { img: "img/banners/hero-lifestyle-1474-jacobin.webp", eb: "Laceless and sharp", h: "The 1474 slip-on", p: "Twin elastic gussets, a polished finish and four colours, from black to a deep wine Jacobin.", cta: ["#p-1474", "Discover the 1474"] },
