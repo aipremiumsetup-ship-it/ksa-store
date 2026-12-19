@@ -313,8 +313,6 @@ views.home = () => {
   const slides = [
     { img: "img/banners/hero-studio-1473-tan.webp", eb: "The formal edit", h: "Made for the long day", p: "Lee Cooper lace-ups, slip-ons, boots and loafers, shipped from our Delhi fulfilment centre.", cta: ["#shop", "Shop the collection"] },
     { img: "img/banners/hero-lifestyle-1474-jacobin.webp", eb: "Laceless and sharp", h: "The 1474 slip-on", p: "Twin elastic gussets, a polished finish and four colours, from black to a deep wine Jacobin.", cta: ["#p-1474", "Discover the 1474"] },
-    { img: "img/banners/hero-studio-3092-black.webp", eb: "New in", h: "The 3092 driving loafer", p: "Soft leather, a hand-stitched moc toe and a grippy driving sole. Weekends, sorted.", cta: ["#p-3092", "Shop the 3092"] },
-    { img: "img/banners/hero-studio-9519-black.webp", eb: "Monsoon ready", h: "Lace-up ankle boots", p: "A deep-lugged sole and a padded collar for wet streets and long commutes.", cta: ["#p-9519", "Shop the 9519"] }
   ];
   return `
   <section class="hero bnr" aria-roledescription="carousel"><div class="slides" id="slides">${slides.map((s, i) => `
