@@ -64,7 +64,7 @@ export default async function initial_data_seed({ container }: { container: Medu
     input: [
       { name: "Standard delivery", price_type: "calculated", provider_id: "shiprocket_shiprocket", service_zone_id: zone,
         shipping_profile_id: profile.id, data: { id: "shiprocket-prepaid" }, rules: rules(false),
-        type: { label: "Standard", description: "Free above ₹999. 2 to 6 days.", code: "standard" } },
+        type: { label: "Standard", description: "Free shipping. 2 to 6 days.", code: "standard" } },
       { name: "Standard delivery, cash on delivery", price_type: "calculated", provider_id: "shiprocket_shiprocket", service_zone_id: zone,
         shipping_profile_id: profile.id, data: { id: "shiprocket-cod" }, rules: rules(false),
         type: { label: "COD", description: "Pay on delivery. ₹49 COD fee.", code: "cod" } },

@@ -83,7 +83,7 @@ module.exports = defineConfig({
               password: process.env.SHIPROCKET_PASSWORD,
               pickupLocation: process.env.SHIPROCKET_PICKUP_LOCATION || 'Primary',
               pickupPincode: process.env.SHIPROCKET_PICKUP_PINCODE || '110034',
-              freeShippingAbove: 999,
+              freeShippingAbove: 0, // 0 = free on every order (all products are above ₹999)
               shippingFee: 79,
               codFee: 49,
             },

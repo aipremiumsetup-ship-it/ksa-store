@@ -129,7 +129,7 @@ const cart = {
     const sub = this.items.reduce((a, i) => a + byId(i.id).price * i.qty, 0);
     const mrp = this.items.reduce((a, i) => a + byId(i.id).mrp * i.qty, 0);
     const disc = this.coupon ? Math.min(this.coupon.amount, sub) : 0;
-    const ship = sub === 0 || sub - disc >= S.freeShipAbove ? 0 : S.shippingFee;
+    const ship = sub === 0 || sub - disc >= S.freeShipAbove ? 0 : S.shippingFee; // freeShipAbove 0 = free on every order
     const codFee = cod ? S.codFee : 0;
     // GST: spread the coupon pro rata, then pick the rate on each line's actual per-unit price.
     let gst = 0;
@@ -147,7 +147,7 @@ const cart = {
    --------------------------------------------------------------------- */
 const NAV = [["#shop", "Shop all"], ["#shop-new", "New in"], ["#shop-lace-ups", "Lace-ups"], ["#shop-slip-ons", "Slip-ons"], ["#shop-boots", "Boots"], ["#shop-loafers", "Loafers"],
   ["#size-guide", "Size guide"], ["#bulk-orders", "Bulk and institutional"]];
-const ANN = ["Free shipping on orders above ₹ 999", "Easy size exchange within 7 days", "Cash on delivery available", "Genuine Lee Cooper · GST invoice with every order"];
+const ANN = ["Free shipping on every order, all over India", "Easy size exchange within 7 days", "Cash on delivery available", "Genuine Lee Cooper · GST invoice with every order"];
 const TONES = [["leather", "Warm leather"], ["teal", "KSA teal"], ["navy", "Navy and tan"]];
 function setTone(t) {
   if (!TONES.some(([k]) => k === t)) t = "leather";
@@ -174,7 +174,7 @@ function shell() {
   $("#shell-overlays").innerHTML = `
   <div class="scrim" id="scrim"></div>
   <aside class="drawer left" id="menu" aria-label="Menu"><div class="drawer-head"><span class="label">Menu</span><button class="icon-btn" data-close aria-label="Close">${icon.close}</button></div>
-    <div class="drawer-body mnav">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="#track">Track order</a><a href="#account">My account</a><a href="#size-guide">Size guide</a><a href="#contact">Contact</a></div></aside>
+    <div class="drawer-body mnav">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="#track">Track order</a><a href="#account">My account</a><a href="#contact">Contact</a></div></aside>
   <aside class="drawer right" id="cart" aria-label="Bag"><div class="drawer-head"><span class="label">Your bag</span><button class="icon-btn" data-close aria-label="Close">${icon.close}</button></div>
     <div class="drawer-body" id="cart-body"></div><div class="drawer-foot" id="cart-foot"></div></aside>
   <div class="search-panel" id="search" role="dialog" aria-label="Search"><div class="wrap">
@@ -251,7 +251,7 @@ function renderCart() {
   if (!cart.items.length) { body.innerHTML = `<div class="center" style="padding:3rem 0"><p>Your bag is empty.</p><a href="#shop" class="btn btn-ghost" data-go>Shop the collection</a></div>`; foot.innerHTML = "";
     $$("[data-go]", body).forEach(a => a.addEventListener("click", closeAll)); return; }
   const left = Math.max(0, S.freeShipAbove - (t.sub - t.disc));
-  body.innerHTML = `<div class="ship-bar">${left ? `Add ${inr(left)} more for free shipping` : "You've unlocked free shipping"}<div class="track"><div class="fill" style="width:${Math.min(100, (t.sub - t.disc) / S.freeShipAbove * 100)}%"></div></div></div>` +
+  body.innerHTML = (S.freeShipAbove ? `<div class="ship-bar">${left ? `Add ${inr(left)} more for free shipping` : "You've unlocked free shipping"}<div class="track"><div class="fill" style="width:${Math.min(100, (t.sub - t.disc) / S.freeShipAbove * 100)}%"></div></div></div>` : "") +
     cart.items.map((i, k) => { const p = byId(i.id); return `<div class="line"><a class="img" href="#p-${p.id}" data-go>${shoeArt(p, i.colour)}</a>
       <div><a class="name" href="#p-${p.id}" data-go>${esc(p.title)}</a><div class="meta">${esc(i.colour)} · Size ${esc(i.size)}</div>
       <div class="qty"><button data-q="${k}" data-d="-1" aria-label="Decrease">−</button><span>${i.qty}</span><button data-q="${k}" data-d="1" aria-label="Increase">+</button></div>
@@ -272,9 +272,11 @@ function renderCart() {
 /* ---------------------------------------------------------------------
    SHARED PIECES
    --------------------------------------------------------------------- */
+// Colour shown first: the product's preferred "show" colour if it is in stock, else any in-stock colour.
+function defColour(p) { return (p.show && p.colours.includes(p.show) && inStock(p, p.show) ? p.show : p.colours.find(c => inStock(p, c))) || p.colours[0]; }
 function card(p) {
   const sale = p.price < p.mrp;
-  return `<a class="card" href="#p-${p.id}"><div class="img">${shoeArt(p, p.colours.find(c => inStock(p, c)) || p.colours[0], { label: p.title })}
+  return `<a class="card" href="#p-${p.id}"><div class="img">${shoeArt(p, defColour(p), { label: p.title })}
     ${!inStock(p) ? '<span class="tag">Sold out</span>' : sale && off(p) >= 30 ? `<span class="tag sale">${off(p)}% off</span>` : p.isNew ? '<span class="tag">New</span>' : ""}</div>
     <div class="name">${esc(p.title)}</div>
     <div class="price">${inr(p.price)}${sale ? `<span class="mrp">${inr(p.mrp)}</span>` : ""}</div>
@@ -283,7 +285,7 @@ function card(p) {
 const secHead = (eyebrow, title, sub) => `<div class="sec-head">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ""}<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>`;
 const crumbs = list => `<div class="crumbs">${list.map(([h, t], i) => i < list.length - 1 ? `<a href="${h}">${t}</a> / ` : `<span>${esc(t)}</span>`).join("")}</div>`;
 const trustStrip = () => `<div class="trust">
-  <div>${icon.truck}<div class="label">Free shipping</div><div class="small">Above ₹ 999</div></div>
+  <div>${icon.truck}<div class="label">Free shipping</div><div class="small">On every order</div></div>
   <div>${icon.swap}<div class="label">Size exchange</div><div class="small">Free, within 7 days</div></div>
   <div>${icon.cash}<div class="label">Cash on delivery</div><div class="small">On most pincodes</div></div>
   <div>${icon.shield}<div class="label">${esc(S.partnerBrand)} partner</div><div class="small">Genuine stock, GST invoice</div></div></div>
@@ -342,7 +344,7 @@ views.home = () => {
 
 
   <section class="campaign bnr"><div class="art"><img src="img/banners/banner-lifestyle-1474-jacobin.webp" alt="" loading="lazy"></div><div class="inner"><div class="eyebrow">For teams and institutions</div>
-    <h2>Formal shoes, by the hundred</h2><p>Uniform and gifting orders with size-wise packing, your branding on the box and a GST invoice.</p><a class="btn btn-primary" href="#bulk-orders">Get a bulk quote</a></div></section>
+    <h2>Outfit the whole team. Pay less per pair.</h2><p>Special pricing from 12 pairs, size-wise packing, your branding on the box and a GST invoice.</p><a class="btn btn-primary" href="#bulk-orders">Get a bulk quote</a></div></section>
 
   <section class="section"><div class="wrap">${secHead("Why buy here", "The KSA promise")}
     <div class="features">${[["img/p/1473-black-3.webp", "Genuine stock", "Sourced through our distribution partnership, invoiced with GST, never grey-market."],
@@ -434,7 +436,7 @@ function shopAfter(key) {
 let pdpSel = {};
 views.product = id => {
   const p = byId(id); if (!p) return views.notfound();
-  const sel = pdpSel[id] ||= { colour: p.colours.find(c => inStock(p, c)) || p.colours[0], size: null, qty: 1, img: 0 };
+  const sel = pdpSel[id] ||= { colour: defColour(p), size: null, qty: 1, img: 0 };
   const cat = C.find(c => c.id === p.cat), sale = p.price < p.mrp, isSock = false, imgs = p.images[sel.colour], sz = sizesOf(p, sel.colour), cIn = inStock(p, sel.colour);
   const related = P.filter(x => x.cat === p.cat && x.id !== p.id).concat(P.filter(x => x.cat !== p.cat && x.gender === p.gender)).slice(0, 4);
   return `<div class="wrap">${crumbs([["#home", "Home"], ["#shop-" + p.cat, cat.name], ["", p.title]])}
@@ -452,7 +454,7 @@ views.product = id => {
       <button class="btn btn-primary" id="add" ${cIn ? "" : "disabled"}>${cIn ? "Add to bag" : "Sold out"}</button></div>
     <button class="btn btn-ghost btn-block" id="buy-now" style="margin-top:.75rem" ${cIn ? "" : "disabled"}>Buy it now</button>
     <div class="pincode"><div class="label">Check delivery</div><form id="pin-form"><input id="pin" type="text" inputmode="numeric" maxlength="6" placeholder="Enter pincode" aria-label="Pincode" value="${esc(store.get("ksa_pin", ""))}"><button class="btn btn-ghost">Check</button></form><div class="pin-result" id="pin-result" aria-live="polite"></div></div>
-    <div class="mini-trust"><span>Free shipping above ₹ 999</span><span>Free size exchange, 7 days</span><span>Cash on delivery</span><span>Genuine product, GST invoice</span></div>
+    <div class="mini-trust"><span>Free shipping on every order</span><span>Free size exchange, 7 days</span><span>Cash on delivery</span><span>Genuine product, GST invoice</span></div>
     <div class="acc"><details open><summary class="label">Details</summary><div class="body"><p>${esc(p.blurb)}</p>
       <dl class="spec"><dt>Upper</dt><dd>${esc(p.material)}</dd><dt>Sole</dt><dd>${esc(p.sole)}</dd><dt>Lining</dt><dd>${esc(p.lining)}</dd><dt>Heel</dt><dd>${esc(p.heel)}</dd><dt>Toe</dt><dd>${esc(p.toe)}</dd><dt>Closure</dt><dd>${esc(p.closure)}</dd><dt>Wear</dt><dd>${esc(p.occasion)}</dd><dt>Colour</dt><dd>${esc(sel.colour)}</dd></dl></div></details>
     <details><summary class="label">Legal information</summary><div class="body"><dl class="spec">
@@ -746,7 +748,7 @@ views.about = () => `<div>${crumbs([["#home", "Home"], ["", "About"]]).replace('
   <section class="wrap" style="padding-bottom:var(--section-y)">${trustStrip()}</section></div>`;
 
 views["bulk-orders"] = () => `<div class="wrap">${crumbs([["#home", "Home"], ["", "Bulk and institutional orders"]])}
-  <div class="page-title"><div class="eyebrow">For business</div><h1>Bulk and institutional orders</h1><p>Formal, safety and school shoes, socks and more for staff, students and gifting, invoiced with GST. Tell us what you need and we'll quote within one working day.</p></div>
+  <div class="page-title"><div class="eyebrow">For business</div><h1>Bulk and institutional orders</h1><p class="bulk-hook">The more pairs you order, the less each one costs.</p><p>Formal, safety and school shoes, socks and more for staff, students and gifting, invoiced with GST. Tell us what you need and we'll quote within one working day.</p></div>
   <div class="checkout"><form id="bulk" novalidate><div class="form-grid">
     ${[["b-org", "Organisation name", "text", true], ["b-name", "Your name", "text"], ["b-phone", "Mobile number", "tel"], ["b-email", "Work email", "email"], ["b-city", "Delivery city", "text"], ["b-gst", "GSTIN (optional)", "text"]]
       .map(([id, l, t, full]) => `<div class="field${full ? " full" : ""}"><label for="${id}">${l}</label><input id="${id}" type="${t}"><div class="error" data-err="${id}"></div></div>`).join("")}
@@ -778,7 +780,7 @@ views["bulk-orders"].after = () => {
 const POL = {
   shipping: ["Shipping policy", `<p>We ship across India through courier partners booked via Shiprocket.</p><h2>Dispatch</h2><p>Orders are dispatched within 1 to 2 working days. Cash on delivery orders ship after you confirm on WhatsApp.</p>
     <h2>Delivery time</h2><ul><li>Same region: 2 to 3 days</li><li>Rest of India: 3 to 5 days</li><li>North East, J&amp;K and remote areas: 6 to 8 days</li></ul>
-    <h2>Charges</h2><p>Free on orders of ₹ 999 and above after discounts. Below that, ₹ ${S.shippingFee}. Cash on delivery carries a ₹ ${S.codFee} fee and is available on orders up to ₹ ${S.codMaxOrder.toLocaleString("en-IN")}.</p>
+    <h2>Charges</h2><p>Free on every order, all over India. Cash on delivery carries a ₹ ${S.codFee} fee and is available on orders up to ₹ ${S.codMaxOrder.toLocaleString("en-IN")}.</p>
     <h2>Tracking</h2><p>You'll get the tracking link on WhatsApp and email when your order ships, and can always check it on our <a class="link" href="#track">Track order</a> page.</p>`],
   returns: ["Returns and exchanges", `<h2>Size exchange</h2><p>Free, once per order, within 7 days of delivery. The pair must be unworn, with tags and the original box. We reserve your new size as soon as the request is approved.</p>
     <h2>Returns</h2><p>Return for a refund within 7 days of delivery under the same conditions.</p>

@@ -17,7 +17,7 @@ window.STORE = {
   phone: "+91 76782 32899",                          // from deck
   whatsapp: "917678232899",                          // confirmed by AJ, 17 Dec 2026
   manufacturer: "Manufacturer / marketer name and address as printed on the box", // PLACEHOLDER (Legal Metrology)
-  freeShipAbove: 999,
+  freeShipAbove: 0,                                  // 0 = free shipping on every order (every product is above ₹ 999)
   shippingFee: 79,
   codFee: 49,
   codMaxOrder: 5000,
@@ -36,24 +36,24 @@ window.EU_TO_UK = { 39: 5, 40: 6, 41: 7, 42: 8, 43: 9, 44: 10, 45: 11 };
 const STOCK_SHEET = {"1473": {"Black": {"39": 5, "40": 6, "41": 14, "42": 8, "43": 6, "44": 5, "45": 5}, "Brown": {"39": 2, "40": 3, "41": 4, "43": 5, "44": 5, "45": 2}, "Jacobin": {"39": 2, "41": 1, "45": 1}, "Tan": {"40": 3, "41": 4, "42": 5, "43": 8, "44": 5, "45": 1}}, "1474": {"Black": {"40": 1, "41": 1, "42": 4, "43": 2, "44": 3, "45": 4}, "Brown": {"39": 3, "40": 3, "41": 4, "42": 2, "43": 4, "44": 6, "45": 3}, "Tan": {"39": 1, "44": 1}}, "2157": {"Black": {"39": 1, "40": 2, "41": 2, "42": 3, "43": 1, "44": 3, "45": 1}, "Brown": {"39": 1, "40": 2, "41": 3, "42": 2, "43": 2, "44": 2, "45": 1}}, "3092": {"Brown": {"40": 1}}, "9519": {"Black": {"40": 2, "41": 6, "42": 3, "43": 3, "44": 5, "45": 3}, "Brown": {"40": 3, "41": 8, "42": 8, "43": 9, "44": 10, "45": 6}}};
 const IMG = (art, col, n) => Array.from({ length: n }, (_, i) => `img/p/${art}-${col.toLowerCase()}-${i + 1}.webp`);
 window.PRODUCTS = [
-  { id: "1473", title: "Lee Cooper 1473 Lace-up Derby", cat: "lace-ups", gender: "men", mrp: 2999, price: 2999, isNew: true, best: true,
+  { id: "1473", show: "Tan", title: "Lee Cooper 1473 Lace-up Derby", cat: "lace-ups", gender: "men", mrp: 2999, price: 2999, isNew: true, best: true,
     colours: ["Black", "Tan", "Brown", "Jacobin"],
     images: { Black: IMG(1473, "Black", 4), Tan: IMG(1473, "Tan", 4), Brown: IMG(1473, "Brown", 3), Jacobin: IMG(1473, "Jacobin", 4) },
     blurb: "A plain-toe derby with open lacing, a softly rounded toe and a stacked heel. Textured finish on the quarters, cushioned footbed inside. Four colours, from boardroom black to a deep wine Jacobin." },
-  { id: "1474", title: "Lee Cooper 1474 Slip-on", cat: "slip-ons", gender: "men", mrp: 2999, price: 2999, isNew: true, best: true,
+  { id: "1474", show: "Brown", title: "Lee Cooper 1474 Slip-on", cat: "slip-ons", gender: "men", mrp: 2999, price: 2999, isNew: true, best: true,
     colours: ["Black", "Tan", "Brown", "Jacobin"],
     images: { Black: IMG(1474, "Black", 3), Tan: IMG(1474, "Tan", 3), Brown: IMG(1474, "Brown", 3), Jacobin: IMG(1474, "Jacobin", 3) },
     blurb: "A laceless formal shoe with twin elastic gussets, so it slips on in a second and still looks sharp under a suit. Polished finish, almond toe." },
-  { id: "9519", title: "Lee Cooper 9519 Lace-up Ankle Boot", cat: "boots", gender: "men", mrp: 3299, price: 3299, best: true,
+  { id: "9519", show: "Brown", title: "Lee Cooper 9519 Lace-up Ankle Boot", cat: "boots", gender: "men", mrp: 3299, price: 3299, best: true,
     colours: ["Black", "Brown"],
     images: { Black: IMG(9519, "Black", 4), Brown: IMG(9519, "Brown", 4) },
     blurb: "A mid-height lace-up boot with a padded collar and a deep-lugged rubber sole. Smart enough for the office, sturdy enough for monsoon streets." },
-  { id: "2157", title: "Lee Cooper 2157 Derby", cat: "lace-ups", gender: "men", mrp: 2599, price: 2599, isNew: true,
+  { id: "2157", show: "Brown", title: "Lee Cooper 2157 Derby", cat: "lace-ups", gender: "men", mrp: 2599, price: 2599, isNew: true,
     colours: ["Black", "Brown"],
     images: { Black: IMG(2157, "Black", 4), Brown: IMG(2157, "Brown", 4) },
     blurb: "A clean five-eyelet derby with a sleek, slightly elongated toe. The everyday formal shoe at the friendliest price in the range." },
   // MRP 2,999 confirmed by AJ (17 Dec 2026).
-  { id: "3092", title: "Lee Cooper 3092 Driving Loafer", cat: "loafers", gender: "men", mrp: 2999, price: 2999, isNew: true,
+  { id: "3092", show: "Brown", title: "Lee Cooper 3092 Driving Loafer", cat: "loafers", gender: "men", mrp: 2999, price: 2999, isNew: true,
     colours: ["Black", "Brown"],
     images: { Black: IMG(3092, "Black", 4), Brown: IMG(3092, "Brown", 4) },
     blurb: "A soft moccasin-style driving loafer with a hand-stitched moc toe, leather lining and a grippy rubber driving sole. Made for long drives and easy weekends." }
