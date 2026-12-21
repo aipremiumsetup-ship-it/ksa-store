@@ -106,7 +106,7 @@ const api = {
 
 /* GST on footwear: 5% when the per-pair selling price is <= ₹2,500, else 18% (from 22 Sep 2025).
    Prices are tax-inclusive. CONFIRM HSN codes and the rule with the CA before launch. */
-const gstRate = unit => unit <= 2500 ? .05 : .18;
+const gstRate = unit => .05; // flat 5% on every pair (AJ, 21 Dec 2026); the COD fee carries no GST
 
 /* ---------------------------------------------------------------------
    CART

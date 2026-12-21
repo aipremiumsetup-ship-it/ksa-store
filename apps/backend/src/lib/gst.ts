@@ -18,8 +18,15 @@ export const HSN_BY_CATEGORY: Record<string, string> = {
   boots: "6403",
 }
 
+/**
+ * AJ's instruction (21 Dec 2026): charge a flat 5% on every pair, and no GST on the COD charge.
+ * Set to null to go back to the legal slab (5% up to ₹2,500 per pair, 18% above). The slab is
+ * what the notification rate says from 22 Sep 2025: confirm the flat rate with the CA, because
+ * charging 5% on pairs above ₹2,500 under-collects tax if the slab applies.
+ */
+export const GST_FLAT_RATE: number | null = 0.05
 export const gstRate = (unitPriceInclTax: number) =>
-  unitPriceInclTax <= GST_SLAB_LIMIT ? 0.05 : 0.18
+  GST_FLAT_RATE ?? (unitPriceInclTax <= GST_SLAB_LIMIT ? 0.05 : 0.18)
 
 /** State name -> GST state code, for place of supply. */
 export const STATE_CODES: Record<string, string> = {
@@ -54,8 +61,8 @@ const r2 = (n: number) => Math.round(n * 100) / 100
  */
 export function withShippingLine(lines: GstLineInput[], shippingInclTax: number): GstLineInput[] {
   if (!shippingInclTax) return lines
-  const rate = Math.max(...lines.map((l) => l.rate ?? gstRate(l.unitPriceInclTax)))
-  return [...lines, { title: "Shipping and COD charges", hsn: "996812", quantity: 1, unitPriceInclTax: shippingInclTax, rate }]
+  // AJ (21 Dec 2026): no GST on the delivery / COD charge.
+  return [...lines, { title: "Shipping and COD charges", hsn: "996812", quantity: 1, unitPriceInclTax: shippingInclTax, rate: 0 }]
 }
 
 export function computeGst(lines: GstLineInput[], shipToState?: string | null) {
