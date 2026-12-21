@@ -29,11 +29,16 @@ const validSignature = (req: MedusaRequest) => {
  * Always answers 200 quickly so Meta doesn't retry.
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!validSignature(req)) return res.sendStatus(401)
-  res.sendStatus(200)
   const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
+  if (!validSignature(req)) {
+    // Most common cause: WHATSAPP_APP_SECRET on the host differs from the app's secret in Meta.
+    logger.warn(`WhatsApp webhook rejected: bad or missing signature (secret set: ${Boolean(process.env.WHATSAPP_APP_SECRET)}, rawBody kept: ${Boolean((req as any).rawBody)})`)
+    return res.sendStatus(401)
+  }
+  res.sendStatus(200)
   const body: any = req.body
   const messages: any[] = body?.entry?.flatMap((e: any) => e.changes?.flatMap((c: any) => c.value?.messages ?? []) ?? []) ?? []
+  logger.info(`WhatsApp webhook: ${messages.length} message(s), ${JSON.stringify(messages.map((m) => ({ type: m.type, payload: m.button?.payload ?? m.interactive?.button_reply?.id ?? null })))}`)
   for (const m of messages) {
     try {
       const payload: string = m.button?.payload ?? m.interactive?.button_reply?.id ?? ""
@@ -42,6 +47,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       if (action && orderId) {
         const o = await getOrder(req.scope, { id: orderId })
         // the reply must come from the number on the order
+        if (!o) logger.warn(`WhatsApp webhook: order ${orderId} not found`)
         if (!o || !String(o.shipping_address?.phone ?? "").replace(/\D/g, "").endsWith(String(m.from).slice(-10))) continue
         if (action === "COD_CONFIRM" && o.metadata?.cod_status === "awaiting_confirmation") {
           await setOrderMetadata(req.scope, o, { cod_status: "confirmed", cod_confirmed_at: new Date().toISOString() })
