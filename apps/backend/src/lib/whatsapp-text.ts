@@ -32,3 +32,16 @@ export async function sendSupportPointer(to: string): Promise<boolean> {
   if (!res.ok) throw new Error(`support pointer ${res.status}: ${await res.text()}`)
   return true
 }
+
+/** One free-form reply inside the 24-hour window the customer just opened by tapping a button. */
+export async function sendReply(to: string, body: string): Promise<void> {
+  const id = process.env.WHATSAPP_PHONE_NUMBER_ID
+  const token = process.env.WHATSAPP_ACCESS_TOKEN
+  if (!id || !token) return
+  const res = await fetch(`https://graph.facebook.com/v26.0/${id}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body, preview_url: false } }),
+  })
+  if (!res.ok) throw new Error(`reply ${res.status}: ${await res.text()}`)
+}

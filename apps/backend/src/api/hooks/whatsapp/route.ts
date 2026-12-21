@@ -2,9 +2,9 @@ import crypto from "node:crypto"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
-import { getOrder, issueInvoice, setOrderMetadata, whatsapp, etaText } from "../../../lib/order-helpers"
+import { getOrder, orderNo, issueInvoice, setOrderMetadata, whatsapp, etaText } from "../../../lib/order-helpers"
 
-import { sendSupportPointer } from "../../../lib/whatsapp-text"
+import { sendSupportPointer, sendReply, supportNumber } from "../../../lib/whatsapp-text"
 /** GET: Meta webhook verification handshake. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const q = req.query as Record<string, string>
@@ -57,9 +57,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
           await cancelOrderWorkflow(req.scope).run({ input: { order_id: o.id } })
           await setOrderMetadata(req.scope, o, { cod_status: "cancelled_by_buyer" })
           await whatsapp(req.scope, o, "order-cancelled", { reason: "you cancelled it on WhatsApp" })
+        } else if (action === "FIT_OK") {
+          await setOrderMetadata(req.scope, o, { fit_feedback: "fits", fit_feedback_at: new Date().toISOString() })
+          await sendReply(String(m.from), "Great, glad they fit well! Enjoy your Lee Cooper shoes. If you ever need anything, chat with us on WhatsApp at +" + supportNumber() + ".")
         } else if (action === "FIT_EXCHANGE") {
           await setOrderMetadata(req.scope, o, { exchange_requested_at: new Date().toISOString() })
-          // Staff sees it in admin; the customer picks the new size from the account page link.
+          logger.info(`WhatsApp: size exchange requested for ${o.id}`)
+          await sendReply(String(m.from), `Sorry the size wasn't right. We've noted your free exchange request for order ${orderNo(o)}. Please message us on WhatsApp at +${supportNumber()} with the size you need and we'll arrange the pickup. Exchanges are free within 7 days of delivery.`)
         }
       } else if (text === "STOP") {
         const customers = req.scope.resolve(Modules.CUSTOMER)
