@@ -43,7 +43,11 @@ module.exports = defineConfig({
       authCors: process.env.AUTH_CORS!,
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
+      jwtExpiresIn: '7d',
     },
+    // Admin stays signed in for 7 days (Medusa's default is 10 hours). Sessions live in Redis when
+    // REDIS_URL is set; without Redis (the free trial) a restart or redeploy still signs everyone out.
+    sessionOptions: { ttl: 7 * 24 * 60 * 60 * 1000 },
   },
   admin: {
     disable: process.env.DISABLE_MEDUSA_ADMIN === 'true',
