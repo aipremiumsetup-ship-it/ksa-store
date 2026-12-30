@@ -26,7 +26,8 @@ With no Razorpay, Shiprocket or WhatsApp keys the backend runs in test mode: Shi
 - **Shipping**: Shiprocket provider (`src/modules/shiprocket`): free above ₹999, else ₹79; COD adds ₹49. Pincode check at `GET /store/pincode?pin=`. Tracking webhook `/hooks/shiprocket` (expose it at a path without "shiprocket" in it).
 - **WhatsApp**: Cloud API provider (`src/modules/whatsapp`), templates in `src/lib/whatsapp-templates.ts`. COD orders get a Confirm/Cancel message; unconfirmed COD orders auto-cancel after 24 hours. Webhook `/hooks/whatsapp`.
 - **Order tracking**: `GET /store/order-status?no=KSA12&phone=98xxxxxxxx` (order number and delivery mobile must match).
-- **GST invoices**: `src/modules/gst-invoice`. 5% up to ₹2,500 a pair, 18% above; CGST+SGST inside Delhi, IGST outside; shipping taxed at the shoes' rate. Numbered `KSA/2026-27/000001`. PDF at `GET /store/orders/:id/invoice`.
+- **GST invoices**: `src/modules/gst-invoice`. Flat 5% per pair and no GST on the COD charge (`GST_FLAT_RATE` in `lib/gst.ts`; null = legal slab); CGST+SGST inside Delhi, IGST outside. Numbered `KSA/26-27/000001` (16 characters, the GST limit). A cancelled order that was invoiced gets a credit note, `CN/26-27/000001`. Buyers open the PDF at `GET /documents/invoice` from their WhatsApp link or the browser they ordered in.
+- **Launch check** (dashboard, `/app/launch`): shows which live settings really work, connects WhatsApp button taps, and clears trial orders once. The clear-out refuses to run when live Razorpay keys or Shiprocket are set.
 - **Stock from the stock sheet**: website stock follows `Stock_Sheet.xlsm` (a pair counts while its Use Date is blank).
   - Automatic: put the sheet in Google Drive (shared as "Anyone with the link: Viewer") and set `STOCK_SHEET_URL` to its share link; it syncs every 10 minutes. Google Sheets links work too.
   - Text codes in Use Date (e.g. `AK`, `Spx`) count as sold unless listed in `STOCK_IN_HAND_CODES`.

@@ -14,7 +14,7 @@ export type TemplateDef = {
   body: string[]
   /** Quick-reply buttons: payload is built as `${prefix}:${data.order_id}`. */
   quickReplies?: string[]
-  /** URL button suffix key. Button URLs: tracking = <site>/t/{{1}} (order no), review = <site>/r/{{1}}. */
+  /** URL button suffix key. Button URLs: tracking = <site>/t/{{1}} (order no + invoice token), review = <site>/r/{{1}}. */
   urlSuffix?: string
   /** Suggested body text to submit to Meta (for reference). */
   sample: string
@@ -23,8 +23,8 @@ export type TemplateDef = {
 export const TEMPLATES: Record<string, TemplateDef> = {
   "order-confirmed": {
     name: "ksa_order_confirmed", language: "en", category: "UTILITY",
-    body: ["name", "order_no", "amount", "eta"], urlSuffix: "order_no",
-    sample: "Hi {{1}}, your order {{2}} for ₹{{3}} is confirmed. Expected delivery: {{4}}. Your GST invoice is attached to your email. Track it any time below. For help, WhatsApp us on +91 76782 32899.",
+    body: ["name", "order_no", "amount", "eta"], urlSuffix: "track_ref",
+    sample: "Hi {{1}}, your order {{2}} for ₹{{3}} is confirmed. Expected delivery: {{4}}. Track it and get your GST invoice below. For help, WhatsApp us on +91 76782 32899.",
   },
   "cod-confirm": {
     name: "ksa_cod_confirm", language: "en", category: "UTILITY",
@@ -38,7 +38,7 @@ export const TEMPLATES: Record<string, TemplateDef> = {
   },
   "order-shipped": {
     name: "ksa_order_shipped", language: "en", category: "UTILITY",
-    body: ["name", "order_no", "courier", "awb"], urlSuffix: "order_no",
+    body: ["name", "order_no", "courier", "awb"], urlSuffix: "track_ref",
     sample: "Good news {{1}}! Order {{2}} has shipped with {{3}}, AWB {{4}}. Track it below. For help, WhatsApp us on +91 76782 32899.",
   },
   "out-for-delivery": {

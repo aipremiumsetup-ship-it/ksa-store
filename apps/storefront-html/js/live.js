@@ -146,5 +146,8 @@ window.KSA_LIVE = (() => {
   const reviewOrder = (no, t) => call(`/store/review-order?no=${encodeURIComponent(no)}&t=${encodeURIComponent(t)}`);
   const submitReviews = (no, t, list) => call("/store/reviews", { no, t, reviews: list });
 
-  return { refreshCatalog, checkPincode, applyCoupon, placeOrder, track, reviews, reviewOrder, submitReviews };
+  /* GST invoice PDF: { id } for the browser that placed the order, { no, t } from the buyer's WhatsApp link. */
+  const invoiceUrl = q => `${base}/documents/invoice?${new URLSearchParams(q)}`;
+
+  return { invoiceUrl, refreshCatalog, checkPincode, applyCoupon, placeOrder, track, reviews, reviewOrder, submitReviews };
 })();

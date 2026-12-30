@@ -11,21 +11,40 @@ export const SELLER = {
   state_code: "07",
 }
 
+// The server clock is UTC; invoices carry the date in India.
+const istNow = () => new Date(Date.now() + 330 * 60000)
+const istDate = () => new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })
+
 class GstInvoiceModuleService extends MedusaService({ GstInvoice }) {
   /** Next number in the financial year. Unique index on `number` guards races; caller retries. */
   private async nextNumber(kind: "invoice" | "credit_note", fy: string) {
     const [last] = await this.listGstInvoices({ fy, kind }, { order: { seq: "DESC" }, take: 1 })
     const seq = (last?.seq ?? 0) + 1
-    const prefix = kind === "invoice" ? "KSA" : "KSA/CN"
-    return { seq, number: `${prefix}/${fy}/${String(seq).padStart(6, "0")}` }
+    // GST Rule 46(b): the number may have at most 16 characters. KSA/26-27/000001 is exactly 16.
+    const prefix = kind === "invoice" ? "KSA" : "CN"
+    return { seq, number: `${prefix}/${fy.slice(2)}/${String(seq).padStart(6, "0")}` }
+  }
+
+  /** Creates (once) a credit note that reverses the order's whole invoice. No invoice, no credit note. */
+  async creditNoteFor(orderId: string) {
+    const docs = await this.listGstInvoices({ order_id: orderId })
+    const invoice = docs.find((d) => d.kind === "invoice")
+    const existing = docs.find((d) => d.kind === "credit_note")
+    if (!invoice || existing) return existing ?? null
+    const fy = financialYear(istNow())
+    const { seq, number } = await this.nextNumber("credit_note", fy)
+    const data = invoice.data as any
+    return await this.createGstInvoices({
+      order_id: orderId, kind: "credit_note", fy, seq, number,
+      data: { ...data, date: istDate(), against: { number: invoice.number, date: data.date } },
+    })
   }
 
   /** Creates (once) the tax invoice for an order. `order` comes from Query with items + address. */
-  async createForOrder(order: any, kind: "invoice" | "credit_note" = "invoice") {
-    if (kind === "invoice") {
-      const [existing] = await this.listGstInvoices({ order_id: order.id, kind: "invoice" })
-      if (existing) return existing
-    }
+  async createForOrder(order: any) {
+    const kind = "invoice" as const
+    const [existing] = await this.listGstInvoices({ order_id: order.id, kind })
+    if (existing) return existing
     const a = order.shipping_address ?? {}
     const gst = computeGst(
       withShippingLine(
@@ -39,12 +58,12 @@ class GstInvoiceModuleService extends MedusaService({ GstInvoice }) {
       Number(order.shipping_total ?? 0)),
       a.province
     )
-    const fy = financialYear(new Date())
+    const fy = financialYear(istNow())
     const { seq, number } = await this.nextNumber(kind, fy)
     return await this.createGstInvoices({
       order_id: order.id, kind, fy, seq, number,
       data: {
-        date: new Date().toLocaleDateString("en-IN"),
+        date: istDate(),
         order_no: orderNo(order),
         seller: SELLER,
         buyer: {

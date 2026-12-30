@@ -17,6 +17,7 @@ export async function getOrder(container: MedusaContainer, filters: Record<strin
 }
 
 import { orderNo } from "./order-no"
+import { invoiceToken } from "./review-token"
 export { orderNo, parseOrderNo, orderNoMatches } from "./order-no"
 export const firstName = (o: any) => o.shipping_address?.first_name || "there"
 export const phoneOf = (o: any) => o.shipping_address?.phone || o.metadata?.phone
@@ -39,7 +40,7 @@ export async function whatsapp(container: MedusaContainer, o: any, template: str
     const notifications = container.resolve(Modules.NOTIFICATION)
     await notifications.createNotifications({
       to, channel: "whatsapp", template,
-      data: { order_id: o.id, order_no: orderNo(o), name: firstName(o), ...data },
+      data: { order_id: o.id, order_no: orderNo(o), track_ref: `${orderNo(o)}-${invoiceToken(o.id)}`, name: firstName(o), ...data },
       resource_id: o.id, resource_type: "order",
       idempotency_key: `${template}:${o.id}:${data.awb ?? ""}`,
     })
@@ -60,13 +61,24 @@ export async function setOrderMetadata(container: MedusaContainer, o: any, patch
   o.metadata = metadata
 }
 
-export async function issueInvoice(container: MedusaContainer, o: any) {
-  const svc: any = container.resolve(GST_INVOICE_MODULE)
-  for (let i = 0; i < 3; i++) {
-    try { return await svc.createForOrder(o) } catch (e: any) {
-      if (!/unique|duplicate/i.test(e.message) || i === 2) throw e
+/** Two orders confirmed at the same moment pick the same next number; the loser tries again with the one after. */
+async function retryNumber<T>(make: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await make() } catch (e: any) {
+      if (!/unique|duplicate|already exists/i.test(e.message) || i === 9) throw e
+      await new Promise((r) => setTimeout(r, 20 + Math.random() * 100))
     }
   }
+}
+
+export async function issueInvoice(container: MedusaContainer, o: any) {
+  const svc: any = container.resolve(GST_INVOICE_MODULE)
+  return retryNumber(() => svc.createForOrder(o))
+}
+
+export async function issueCreditNote(container: MedusaContainer, orderId: string) {
+  const svc: any = container.resolve(GST_INVOICE_MODULE)
+  return retryNumber(() => svc.creditNoteFor(orderId))
 }
 
 export const etaText = (o: any) => o.metadata?.eta || "3 to 5 working days"
