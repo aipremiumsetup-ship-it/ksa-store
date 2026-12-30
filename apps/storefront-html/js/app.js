@@ -174,7 +174,7 @@ function shell() {
   $("#shell-overlays").innerHTML = `
   <div class="scrim" id="scrim"></div>
   <aside class="drawer left" id="menu" aria-label="Menu"><div class="drawer-head"><span class="label">Menu</span><button class="icon-btn" data-close aria-label="Close">${icon.close}</button></div>
-    <div class="drawer-body mnav">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="#track">Track order</a><a href="#account">My account</a><a href="#contact">Contact</a></div></aside>
+    <div class="drawer-body mnav">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="#track">Track order</a><a href="#account">${LIVE ? "My orders" : "My account"}</a><a href="#contact">Contact</a></div></aside>
   <aside class="drawer right" id="cart" aria-label="Bag"><div class="drawer-head"><span class="label">Your bag</span><button class="icon-btn" data-close aria-label="Close">${icon.close}</button></div>
     <div class="drawer-body" id="cart-body"></div><div class="drawer-foot" id="cart-foot"></div></aside>
   <div class="search-panel" id="search" role="dialog" aria-label="Search"><div class="wrap">
@@ -183,13 +183,14 @@ function shell() {
   <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"><button class="icon-btn close" data-close aria-label="Close">${icon.close}</button><div id="modal-body"></div></div></div>
   <a class="wa-float" href="${S.whatsapp ? "https://wa.me/" + S.whatsapp : "#contact"}" aria-label="Chat on WhatsApp">${icon.wa}</a>
   <div class="toast" id="toast" role="status"></div>`;
+  // The newsletter isn't connected to a mailing list yet, so the live site doesn't ask for emails.
   $("#shell-bottom").innerHTML = `
-  <section class="news"><div class="narrow">
+  ${LIVE ? "" : `<section class="news"><div class="narrow">
     <div class="eyebrow" style="color:#e9d3b0">The letter</div><h2>New drops, first</h2>
     <p style="color:#bbb">One email when a new collection lands. No daily discounts.</p>
     <form id="news-form" novalidate><input id="news-email" type="email" placeholder="Your email" aria-label="Email"><button class="btn btn-primary" type="submit">Subscribe</button></form>
     <label class="consent"><input type="checkbox" id="news-consent"> I agree to receive marketing emails. I can unsubscribe any time.</label>
-    <p class="consent" id="news-msg" aria-live="polite"></p></div></section>
+    <p class="consent" id="news-msg" aria-live="polite"></p></div></section>`}
   <footer class="site"><div class="wrap">
     <div class="fcols">
       <div><img src="img/brand/logo-leather.png" alt="KSA, Kay Ess Ay Enterprises Pvt Ltd" style="width:120px" data-logo="logo">
@@ -216,7 +217,7 @@ function shell() {
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
   $("#q").addEventListener("input", e => renderSearch(e.target.value));
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeAll(); });
-  $("#news-form").onsubmit = async e => {
+  if ($("#news-form")) $("#news-form").onsubmit = async e => {
     e.preventDefault();
     const msg = $("#news-msg");
     if (!$("#news-consent").checked) { msg.textContent = "Please tick the consent box to subscribe."; return; }
@@ -256,7 +257,7 @@ function renderCart() {
       <div><a class="name" href="#p-${p.id}" data-go>${esc(p.title)}</a><div class="meta">${esc(i.colour)} · Size ${esc(i.size)}</div>
       <div class="qty"><button data-q="${k}" data-d="-1" aria-label="Decrease">−</button><span>${i.qty}</span><button data-q="${k}" data-d="1" aria-label="Increase">+</button></div>
       <button class="rm" data-rm="${k}">Remove</button></div><div class="price">${inr(p.price * i.qty)}</div></div>`; }).join("");
-  foot.innerHTML = `<form class="coupon" id="coupon-form"><input id="coupon" type="text" placeholder="Coupon code (try WELCOME10)" value="${esc(cart.coupon?.code || "")}" aria-label="Coupon code"><button>${cart.coupon ? "Change" : "Apply"}</button></form>
+  foot.innerHTML = `<form class="coupon" id="coupon-form"><input id="coupon" type="text" placeholder="${LIVE ? "Coupon code" : "Coupon code (try WELCOME10)"}" value="${esc(cart.coupon?.code || "")}" aria-label="Coupon code"><button>${cart.coupon ? "Change" : "Apply"}</button></form>
     <p class="small" id="coupon-msg">${cart.coupon ? `<span class="ok">${esc(cart.coupon.code)} applied: ${esc(cart.coupon.label)}</span>` : ""}</p>
     <div class="totals"><div><span>Subtotal</span><span>${inr(t.sub)}</span></div>${t.disc ? `<div><span>Discount</span><span>− ${inr(t.disc)}</span></div>` : ""}
     <div><span>Shipping</span><span>${t.ship ? inr(t.ship) : "Free"}</span></div><div class="grand"><span>Total</span><span>${inr(t.total)}</span></div></div>
@@ -510,7 +511,7 @@ views.checkout = () => {
   <div class="checkout"><form id="ck" novalidate>
     <div class="step"><h2><span>1</span>Contact</h2><div class="form-grid">
       ${f("phone", "Mobile number", 'type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile"', false, "Order updates come on WhatsApp and SMS to this number.")}
-      ${f("email", "Email", 'type="email" autocomplete="email" placeholder="For your GST invoice"')}
+      ${f("email", "Email", 'type="email" autocomplete="email" placeholder="you@example.com"')}
       <label class="chk full"><input type="checkbox" id="wa_updates" ${d.wa_updates === false ? "" : "checked"}> Send order and delivery updates on WhatsApp</label></div></div>
     <div class="step"><h2><span>2</span>Delivery address</h2><div class="form-grid">
       ${f("name", "Full name", 'autocomplete="name"', true)}
@@ -607,13 +608,14 @@ views.order = no => {
   const cod = o.payment === "cod";
   return `<div class="narrow"><div class="confirm-box"><div class="tick">${icon.tick}</div>
     <div class="eyebrow">${cod ? "One more step" : "Thank you"}</div><h1 class="headline">${cod ? "Confirm your order on WhatsApp" : "Your order is confirmed"}</h1>
-    <p style="margin-top:1rem">Order <strong>${esc(o.no)}</strong> · ${cod ? `We've sent a WhatsApp message to +91 ${esc(o.phone)}. Tap <em>Confirm order</em> and we'll ship it. Unconfirmed COD orders cancel after 24 hours.` : `Paid ${inr(o.totals.total)}. A confirmation and your GST invoice are on their way to ${esc(o.email)}${o.waUpdates ? " and WhatsApp" : ""}.`}</p></div>
+    <p style="margin-top:1rem">Order <strong>${esc(o.no)}</strong> · ${cod ? `We've sent a WhatsApp message to +91 ${esc(o.phone)}. Tap <em>Confirm order</em> and we'll ship it. Unconfirmed COD orders cancel after 24 hours.` : `Paid ${inr(o.totals.total)}.${o.waUpdates ? " A confirmation is on its way to your WhatsApp." : ""}`}</p></div>
     <div class="panel"><div class="form-grid"><div><div class="label">Estimated delivery</div><p style="margin-top:.5rem">${esc(o.eta)}</p></div>
       <div><div class="label">Ship to</div><p style="margin-top:.5rem">${esc(o.name)}<br>${esc(o.address.addr1)}${o.address.addr2 ? ", " + esc(o.address.addr2) : ""}<br>${esc(o.address.city)}, ${esc(o.address.state)} ${esc(o.address.pin)}</p></div></div>
       ${o.items.map(i => `<div class="line" style="grid-template-columns:64px minmax(0,1fr) auto"><div class="img">${shoeArt(byId(i.id), i.colour)}</div><div><div class="name">${esc(i.title)}</div><div class="meta">${esc(i.colour)} · Size ${esc(i.size)} · Qty ${i.qty}</div></div><div class="price">${inr(i.price * i.qty)}</div></div>`).join("")}
       <div class="totals" style="margin-top:1rem"><div class="grand"><span>${cod ? "To pay on delivery" : "Paid"}</span><span>${inr(o.totals.total)}</span></div><div class="small muted"><span>Includes GST</span><span>${inr(o.totals.gst)}</span></div></div></div>
     ${cod && !LIVE ? `<p class="ph-note center" style="margin-top:1rem">Preview: <button class="link" id="cod-confirm">simulate WhatsApp “Confirm order” tap</button></p>` : ""}
-    <div class="center section" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="#track">Track this order</a><a class="btn btn-ghost" href="#shop">Continue shopping</a></div></div>`;
+    <div class="center section" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="#track">Track this order</a>${LIVE && o.orderId ? `<a class="btn btn-ghost" href="${esc(LIVE.invoiceUrl({ id: o.orderId }))}" target="_blank" rel="noopener">GST invoice (PDF)</a>` : ""}<a class="btn btn-ghost" href="#shop">Continue shopping</a></div>
+    ${LIVE && cod ? `<p class="small muted center">Your GST invoice is ready once you confirm the order on WhatsApp.</p>` : ""}</div>`;
 };
 views.order.after = no => {
   const b = $("#cod-confirm"); if (!b) return;
@@ -658,7 +660,8 @@ views.review.after = async ref => {
 
 /* Tracking */
 const STAGES = [["Order placed", "We've received your order."], ["Packed", "Your pair is boxed and labelled."], ["Shipped", "Handed to the courier. AWB shared on WhatsApp."], ["Out for delivery", "Arriving today."], ["Delivered", "Enjoy. Fit not right? Exchange within 7 days."]];
-views.track = (no) => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Track order"]])}<div class="page-title"><h1>Track your order</h1><p>No login needed. Use the order number from your WhatsApp or email.</p></div>
+views.track = (no, invoiceToken) => `<div class="narrow">${crumbs([["#home", "Home"], ["", "Track order"]])}<div class="page-title"><h1>Track your order</h1><p>No login needed. Use the order number from your WhatsApp message.</p></div>
+  ${LIVE && invoiceToken ? `<p class="center" style="margin-bottom:1.5rem"><a class="btn btn-ghost" href="${esc(LIVE.invoiceUrl({ no, t: invoiceToken }))}" target="_blank" rel="noopener">GST invoice (PDF)</a></p>` : ""}
   <form id="tr" class="panel" novalidate style="max-width:560px;margin:0 auto"><div class="form-grid">
     <div class="field"><label for="t-no">Order number</label><input id="t-no" type="text" placeholder="KSA-100012-261218" value="${esc(no || store.get("ksa_orders_v1", [])[0]?.no || "")}"></div>
     <div class="field"><label for="t-ph">Mobile number</label><input id="t-ph" type="tel" maxlength="10" inputmode="numeric" value="${esc(store.get("ksa_orders_v1", [])[0]?.phone || "")}"></div></div>
@@ -681,7 +684,19 @@ views.track.after = () => {
 
 /* Account (WhatsApp OTP login) */
 let accTab = "orders";
+/* Live site: login codes aren't connected yet, so there is no login to pretend with. It lists the
+   orders placed on this device and sends every request to a person on WhatsApp. */
+const waLink = text => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text)}`;
+const ordersPage = () => {
+  const orders = store.get("ksa_orders_v1", []);
+  return `<div class="narrow">${crumbs([["#home", "Home"], ["", "My orders"]])}<div class="page-title"><h1>My orders</h1><p>Orders placed on this phone or computer. For any other order, use <a class="link" href="#track">Track order</a>.</p></div>
+    <div style="padding-bottom:var(--section-y)">${orders.map(o => `<div class="order-card"><div><div class="label">${esc(o.no)}</div><div class="small muted">${new Date(o.placedAt).toLocaleDateString("en-IN", { dateStyle: "medium" })} · ${o.items.map(i => esc(i.title)).join(", ")} · ${inr(o.totals.total)}</div>
+      <div style="margin-top:.75rem;display:flex;gap:1rem;flex-wrap:wrap"><a class="link" href="#order-${esc(o.no.toLowerCase())}">View</a><a class="link" href="#track-${esc(o.no.toLowerCase())}">Track</a>${o.orderId ? `<a class="link" href="${esc(LIVE.invoiceUrl({ id: o.orderId }))}" target="_blank" rel="noopener">GST invoice (PDF)</a>` : ""}
+      <a class="link" href="${esc(waLink(`Hi, I'd like to exchange or return order ${o.no}. Reason: `))}" target="_blank" rel="noopener">Exchange or return</a></div></div></div>`).join("") || `<p>No orders from this device yet. <a class="link" href="#shop">Start shopping</a></p>`}
+      <p class="small muted" style="margin-top:2rem">To get a copy of your data, correct it or have it deleted, <a class="link" href="${esc(waLink("Hi, I have a request about my personal data: "))}" target="_blank" rel="noopener">message us on WhatsApp</a> or write to ${esc(S.email)}.</p></div></div>`;
+};
 views.account = () => {
+  if (LIVE) return ordersPage();
   const me = store.sget("ksa_me", null);
   if (!me) return `<div class="narrow">${crumbs([["#home", "Home"], ["", "Account"]])}<div class="page-title"><h1>Log in</h1><p>We'll send a one-time code to your WhatsApp. No password to remember.</p></div>
     <form id="login" class="panel" style="max-width:440px;margin:0 auto var(--section-y)" novalidate>
@@ -710,6 +725,7 @@ views.account = () => {
     <div class="narrow" style="padding:0 0 var(--section-y)"><div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" class="${accTab === k ? "on" : ""}">${t}</button>`).join("")}</div>${body[accTab]()}</div></div>`;
 };
 views.account.after = () => {
+  if (LIVE) return;
   const lf = $("#login");
   if (lf) {
     let sent = false;
@@ -772,6 +788,15 @@ views["bulk-orders"].after = () => {
     $$("[data-err]", f).forEach(el => el.textContent = errs[el.dataset.err] || "");
     if (Object.keys(errs).length) return;
     if (!$("#b-consent").checked) { $("#b-out").innerHTML = '<span class="err">Please allow us to contact you about this enquiry.</span>'; return; }
+    if (LIVE) { // opens WhatsApp with the enquiry typed in, so it reaches the sales number
+      const L = [["Organisation", "b-org"], ["Name", "b-name"], ["Mobile", "b-phone"], ["Email", "b-email"], ["Delivery city", "b-city"], ["GSTIN", "b-gst"], ["Products", "b-type"], ["Pairs", "b-qty"], ["Budget per pair", "b-budget"], ["Needed by", "b-date"], ["Details", "b-msg"]];
+      const text = "Bulk order enquiry\n" + L.filter(([, id]) => v(id)).map(([l, id]) => `${l}: ${v(id)}`).join("\n");
+      const wa = waLink(text), mail = `mailto:${S.email}?subject=${encodeURIComponent("Bulk order enquiry: " + v("b-org"))}&body=${encodeURIComponent(text)}`;
+      // This page has its own open() for drawers, so window.open would call that one: use a link instead.
+      Object.assign(document.createElement("a"), { href: wa, target: "_blank", rel: "noopener" }).click();
+      $("#b-out").innerHTML = `<span class="ok">Your enquiry is typed out in WhatsApp. Press send there and we'll reply within one working day.</span> Didn't open? <a class="link" href="${esc(wa)}" target="_blank" rel="noopener">Open WhatsApp</a> or <a class="link" href="${esc(mail)}">send it by email</a>.`;
+      return;
+    }
     const r = await api.bulkEnquiry(Object.fromEntries($$("input,select,textarea", f).map(el => [el.id, el.value])));
     $("#b-out").innerHTML = `<span class="ok">Thanks. Reference ${r.ref}. We'll reply on WhatsApp within one working day. (Preview: not sent.)</span>`; f.reset(); store.sset(KEY, {});
   };
@@ -782,23 +807,23 @@ const POL = {
   shipping: ["Shipping policy", `<p>We ship across India through courier partners booked via Shiprocket.</p><h2>Dispatch</h2><p>Orders are dispatched within 1 to 2 working days. Cash on delivery orders ship after you confirm on WhatsApp.</p>
     <h2>Delivery time</h2><ul><li>Same region: 2 to 3 days</li><li>Rest of India: 3 to 5 days</li><li>North East, J&amp;K and remote areas: 6 to 8 days</li></ul>
     <h2>Charges</h2><p>Free on every order, all over India. Cash on delivery carries a ₹ ${S.codFee} fee and is available on orders up to ₹ ${S.codMaxOrder.toLocaleString("en-IN")}.</p>
-    <h2>Tracking</h2><p>You'll get the tracking link on WhatsApp and email when your order ships, and can always check it on our <a class="link" href="#track">Track order</a> page.</p>`],
+    <h2>Tracking</h2><p>You'll get the tracking link on WhatsApp when your order ships, and can always check it on our <a class="link" href="#track">Track order</a> page.</p>`],
   returns: ["Returns and exchanges", `<h2>Size exchange</h2><p>Free, once per order, within 7 days of delivery. The pair must be unworn, with tags and the original box. We reserve your new size as soon as the request is approved.</p>
     <h2>Returns</h2><p>Return for a refund within 7 days of delivery under the same conditions.</p>
-    <h2>How to request</h2><ol><li>Go to <a class="link" href="#account">My account</a> or reply to the delivery message on WhatsApp.</li><li>Choose the order, the reason and, for exchanges, the new size.</li><li>We schedule a free reverse pickup.</li><li>After a quality check, we ship the new size or start your refund.</li></ol>
+    <h2>How to request</h2><ol><li>Open <a class="link" href="#account">My orders</a>, tap Exchange size on the delivery message, or message us on WhatsApp.</li><li>Choose the order, the reason and, for exchanges, the new size.</li><li>We schedule a free reverse pickup.</li><li>After a quality check, we ship the new size or start your refund.</li></ol>
     <h2>Damaged or wrong item</h2><p>Tell us within 48 hours of delivery with photos, and we'll replace it at no cost.</p>`],
   refund: ["Refund policy", `<p>Refunds start once the returned pair passes our quality check.</p><ul><li>Prepaid orders: to the original payment method in 5 to 7 working days.</li><li>Cash on delivery orders: by UPI to a verified UPI ID you share with us.</li><li>COD and shipping fees are not refunded unless the item was damaged or wrong.</li></ul><p>A credit note is issued against your original GST invoice for every refund.</p>`],
   privacy: ["Privacy policy", `<p>This notice explains what personal data ${esc(S.legalName)} collects and why, in line with the Digital Personal Data Protection Act, 2023 and its Rules.</p>
     <h2>What we collect</h2><ul><li>Name, mobile number, email and delivery address, to fulfil orders.</li><li>GSTIN and business name, if you ask for a business invoice.</li><li>Order history and messages with us, for support and exchanges.</li></ul>
     <h2>What we don't collect</h2><p>Card, UPI PIN and bank details are handled by the payment gateway. We never see or store them.</p>
     <h2>Who we share with</h2><p>Only the services needed to complete your order: payment gateway, courier partners via Shiprocket, WhatsApp (Meta) for messages, and our hosting providers.</p>
-    <h2>Marketing</h2><p>We send offers on WhatsApp or email only if you tick the consent box. Reply STOP or change it in your account at any time.</p>
-    <h2>Your rights</h2><p>Ask for a copy, correction or deletion of your data from your account page or by writing to our grievance officer. We respond within the time the law sets.</p>
+    <h2>Marketing</h2><p>We send offers on WhatsApp or email only if you tick the consent box. Reply STOP at any time.</p>
+    <h2>Your rights</h2><p>Ask for a copy, correction or deletion of your data on WhatsApp or by writing to our grievance officer. We respond within the time the law sets.</p>
     <p class="ph-note">Draft. Final text to be reviewed before launch.</p>`],
   terms: ["Terms of use", `<p>By using this site and placing an order you agree to these terms.</p><h2>Seller</h2><p>${esc(S.legalName)}, ${esc(S.address)}, ${esc(S.gstin)}.</p>
     <h2>Prices</h2><p>All prices are in Indian rupees and include GST. MRP is shown on every product. We may correct obvious pricing errors and will refund in full if we cancel an order.</p>
     <h2>Orders</h2><p>An order is accepted when payment succeeds or, for cash on delivery, when you confirm it on WhatsApp.</p>
-    <h2>Governing law</h2><p>These terms are governed by the laws of India. Courts at ${ph("city")} have jurisdiction.</p><p class="ph-note">Draft. Final text to be reviewed before launch.</p>`],
+    <h2>Governing law</h2><p>These terms are governed by the laws of India. Courts at New Delhi have jurisdiction.</p><p class="ph-note">Draft. Final text to be reviewed before launch.</p>`],
   grievance: ["Grievance officer", `<p>As required by the Consumer Protection (E-Commerce) Rules, 2020:</p><dl class="spec"><dt>Email</dt><dd>${esc(S.email)}</dd><dt>Phone</dt><dd>${esc(S.phone)}</dd><dt>Address</dt><dd>${esc(S.address)}</dd></dl>
     <p style="margin-top:1.5rem">We acknowledge complaints within 48 hours and resolve them within one month.</p>`]
 };
@@ -817,13 +842,13 @@ let lastKey = "";
 function route() {
   const h = (location.hash || "#home").slice(1) || "home";
   let html, after, key = h;
-  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w-]+)$|^policy-(\w+)$|^review-([\w-]+)$|^track-(ksa-?\d+(?:-\d{6})?)$/i);
+  const m = h.match(/^(shop)(?:-([\w-]+))?$|^p-([\w-]+)$|^order-([\w-]+)$|^policy-(\w+)$|^review-([\w-]+)$|^track-(ksa-?\d+(?:-\d{6})?)(?:-([a-f0-9]{20}))?$/i);
   if (m?.[1]) { const k = m[2] || "shop"; if (key !== lastKey) filt = { size: [], colour: [], price: [], cat: [], instock: true, sort: "featured" }; html = shopView(k); after = () => shopAfter(k); }
   else if (m?.[3]) { html = views.product(m[3]); after = () => byId(m[3]) && views.product.after(m[3]); }
   else if (m?.[4]) { html = views.order(m[4]); after = () => views.order.after(m[4]); }
   else if (m?.[5]) html = views.policy(m[5]);
   else if (m?.[6]) { html = views.review(m[6]); after = () => views.review.after(m[6]); }
-  else if (m?.[7]) { html = views.track(m[7].toUpperCase()); after = views.track.after; }
+  else if (m?.[7]) { html = views.track(m[7].toUpperCase(), m[8]?.toLowerCase()); after = views.track.after; }
   else if (views[h]) { html = views[h](); after = views[h].after; }
   else html = views.notfound();
   $("#view").innerHTML = html;

@@ -5,7 +5,7 @@ const GstInvoice = model.define("gst_invoice", {
   id: model.id({ prefix: "ginv" }).primaryKey(),
   order_id: model.text().index(),
   kind: model.enum(["invoice", "credit_note"]).default("invoice"),
-  number: model.text().unique(), // e.g. KSA/2026-27/000123 or KSA/CN/2026-27/000004
+  number: model.text().unique(), // e.g. KSA/26-27/000123 or CN/26-27/000004 (16 characters at most)
   fy: model.text(),
   seq: model.number(),
   /** Frozen snapshot: seller, buyer, lines with HSN, rates and CGST/SGST/IGST. */

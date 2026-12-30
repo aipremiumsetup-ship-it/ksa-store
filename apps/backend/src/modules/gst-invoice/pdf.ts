@@ -21,6 +21,7 @@ export function renderInvoicePdf(inv: { number: string; kind: string; data: any 
   if (d.buyer.gstin) doc.text(`GSTIN ${d.buyer.gstin}`)
   doc.text(`Place of supply: ${d.place_of_supply}`)
   if (d.order_no) doc.text(`Order ${d.order_no}`)
+  if (d.against) doc.text(`Against tax invoice ${d.against.number} dated ${d.against.date}`)
   doc.moveDown()
 
   const cols = [40, 210, 255, 285, 345, 385, 445, 505]
@@ -42,7 +43,7 @@ export function renderInvoicePdf(inv: { number: string; kind: string; data: any 
   if (d.intra) tot.push(["CGST", d.cgst], ["SGST", d.sgst])
   else tot.push(["IGST", d.igst])
   if (d.shipping) tot.push(["Shipping and COD charges (incl. GST)", d.shipping]) // legacy rows only
-  tot.push(["Invoice total", d.grand_total])
+  tot.push([inv.kind === "credit_note" ? "Credit total" : "Invoice total", d.grand_total])
   tot.forEach(([k, v]) => { doc.text(k, 330, y).text(inr(v), 445, y, { width: 105, align: "right" }); y += 14 })
   doc.moveDown(3).fontSize(8).text("Whether tax is payable under reverse charge: No. This is a computer-generated invoice.", 40)
   doc.end()
